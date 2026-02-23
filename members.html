@@ -1,0 +1,2510 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الأعضاء - نظام إدارة الجيم</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏋️</text></svg>">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .search-results {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid var(--gray);
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            z-index: 1000;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .search-result-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: var(--transition);
+            border-bottom: 1px solid var(--gray);
+        }
+        
+        .search-result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .search-result-item:hover {
+            background-color: rgba(26, 115, 232, 0.1);
+        }
+        
+        .result-name {
+            font-weight: 500;
+        }
+        
+        .result-info {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+        
+        .no-results {
+            padding: 15px;
+            text-align: center;
+            color: var(--text-light);
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .action-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .action-btn.view {
+            background-color: rgba(33, 150, 243, 0.1);
+            color: var(--info);
+        }
+        
+        .action-btn.edit {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: var(--warning);
+        }
+        
+        .action-btn.delete {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--danger);
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .status.active {
+            background-color: rgba(76, 175, 80, 0.1);
+            color: var(--success);
+        }
+        
+        .status.expiring {
+            background-color: rgba(255, 152, 0, 0.1);
+            color: var(--warning);
+        }
+        
+        .status.expired {
+            background-color: rgba(244, 67, 54, 0.1);
+            color: var(--danger);
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255, 255, 255, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+    /* أضف هذه الأنماط في قسم style */
+
+    .action-btn.pause {
+        background-color: rgba(255, 152, 0, 0.1);
+        color: var(--warning);
+    }
+    
+    .action-btn.resume {
+        background-color: rgba(76, 175, 80, 0.1);
+        color: var(--success);
+    }
+    
+    .status.paused {
+        background-color: rgba(158, 158, 158, 0.1);
+        color: #9e9e9e;
+    }
+    
+    .member-phone {
+        font-size: 12px;
+        color: var(--text-light);
+        margin-top: 5px;
+    }
+
+    </style>
+</head>
+<body>
+    <!-- الشريط الجانبي -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-dumbbell"></i>
+            <h2>Champions<span>Gym</span></h2>
+            </div>
+            <button class="close-sidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>لوحة التحكم</span>
+            </a>
+            <a href="members.html" class="menu-item active">
+                <i class="fas fa-users"></i>
+                <span>إدارة الأعضاء</span>
+            </a>
+            <!-- <a href="calendar.html" class="menu-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>التقويم والاشتراكات</span>
+            </a> -->
+            <a href="users.html" class="menu-item">
+                <i class="fas fa-user-cog"></i>
+                <span>المستخدمين</span>
+            </a>
+            <a href="packages.html" class="menu-item">
+                <i class="fas fa-box"></i>
+                <span>الاشتراكات</span>
+            </a>
+            <!-- <a href="settings.html" class="menu-item">
+                <i class="fas fa-cog"></i>
+                <span>الإعدادات</span>
+            </a> -->
+            <a href="notifications.html" class="menu-item">
+                <i class="fas fa-bell"></i>
+                <span>الإشعارات</span>
+                 <span class="sidebar-badge" id="sidebarNotificationBadge">0</span>
+            </a>
+            <!-- <a href="renew.html" class="menu-item">
+                <i class="fas fa-sync-alt"></i>
+                <span>تجديد الاشتراكات</span>
+            </a> -->
+            <a href="deleted-members.html" class="menu-item">
+                <i class="fas fa-trash-restore"></i>
+                <span>السجلات المحذوفة</span>
+            </a>
+        </div>
+        <div class="user-profile">
+            <div class="user-avatar">م</div>
+            <div class="user-info">
+                <h4>المسؤول الرئيسي</h4>
+                <span>مسؤول</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- الشريط العلوي -->
+    <div class="top-bar">
+        <button class="menu-toggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <div class="page-title">إدارة الأعضاء</div>
+        
+        <!-- <div class="top-bar-actions">
+            <button class="notification-btn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge">3</span>
+            </button>
+        </div> -->
+    </div>
+    
+    <!-- لوحة الإشعارات -->
+    <!-- <div class="notifications-panel">
+        <div class="notifications-header">
+            <h3>الإشعارات</h3>
+            <button class="mark-all-read">تحديد الكل كمقروء</button>
+        </div>
+        <div class="notifications-list">
+            <!-- سيتم ملؤها بالجافاسكريبت -->
+        </div>
+    </div> -->
+    
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <!-- رأس الصفحة -->
+        <div class="page-header">
+            <h1>إدارة الأعضاء</h1>
+            <div class="page-actions">
+                <button class="btn btn-secondary" onclick="printDashboardReport()">
+                    <i class="fas fa-print"></i>
+                    <span>طباعة الإحصائيات</span>
+                </button>
+                <!-- <button class="btn btn-info" onclick="forceRefreshAll()" style="margin-left: 10px;">
+    <i class="fas fa-sync-alt"></i> تحديث القائمة
+ </button> -->
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="ابحث عن عضو...">
+                    <i class="fas fa-search"></i>
+                </div>
+                <!-- <button class="btn btn-warning" onclick="showExpiringMembers()">
+        <i class="fas fa-sync-alt"></i>
+        <span>تجديد منتهي الصلاحية</span>
+    </button> -->
+                <button class="btn btn-primary" onclick="openAddMemberModal()">
+                    <i class="fas fa-plus"></i>
+                    <span>إضافة عضو جديد</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- جدول الأعضاء -->
+        <div class="table-container">
+            <div class="table-header">
+                <div class="table-title">قائمة الأعضاء</div>
+                <div class="table-filters">
+                    <select class="filter-select" id="filterSelect" onchange="filterMembers(this.value)">
+                        <option value="all">جميع الأعضاء</option>
+                        <option value="active">النشطين فقط</option>
+                        <option value="expiring">على وشك الانتهاء</option>
+                        <option value="expired">المنتهية</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- <div class="new-members-section" style="margin: 20px 0;">
+                <div class="section-header">
+                    <h3><i class="fas fa-user-plus"></i> الأعضاء الجدد هذا الشهر</h3>
+                </div>
+            </div> -->
+            
+            <div class="table-responsive">
+                <table class="table members-table">
+                    <thead>
+                        <tr>
+                            <th>الكود</th>
+                            <th>الاسم</th>
+                            <th>العمر</th>
+                            <th>الجنس</th>
+                            <th>الباقة</th>
+                            <th>تاريخ الانتهاء</th>
+                            <th>الحالة</th>
+                            <th>طريقة الدفع</th>
+                            <th>الإجراءات</th>
+                            <th>التجديد</th> 
+                              <th>الإيقاف/التفعيل</th>
+                        </tr>
+                    </thead>
+                    <tbody id="membersTableBody">
+                        <tr>
+                            <td colspan="9" style="text-align: center; padding: 30px;">
+                                <div class="loading">
+                                    <div class="loading-spinner"></div>
+                                    <p>جاري تحميل البيانات...</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="table-footer">
+                <div class="pagination">
+                    <!-- <button class="pagination-btn" disabled>
+                        <i class="fas fa-chevron-right"></i>
+                    </button> -->
+                    <!-- <span class="page-info">الصفحة 1 من 1</span> -->
+                    <!-- <button class="pagination-btn">
+                        <i class="fas fa-chevron-left"></i>
+                    </button> -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال إضافة عضو جديد -->
+    <div class="modal-overlay" id="addMemberModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>إضافة عضو جديد</h3>
+                <button class="close-modal" onclick="closeModal('addMemberModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addMemberForm">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="firstName">الاسم الأول *</label>
+                            <input type="text" id="firstName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">الاسم الأخير *</label>
+                            <input type="text" id="lastName" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="age">العمر *</label>
+                            <input type="number" id="age" min="16" max="80" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">الجنس *</label>
+                            <select id="gender" required>
+                                <option value="">اختر الجنس</option>
+                                <option value="male">ذكر</option>
+                                <option value="female">أنثى</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="phone">رقم الهاتف *</label>
+                            <input type="tel" id="phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">البريد الإلكتروني</label>
+                            <input type="email" id="email">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="packageSelect">الباقة *</label>
+                            <select id="packageSelect" required>
+                                <!-- سيتم ملؤها بالجافاسكريبت -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="startDate">تاريخ البدء *</label>
+                            <input type="date" id="startDate" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="packagePrice">السعر (جنيه) *</label>
+                            <input type="number" id="packagePrice" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="packageDuration">المدة (يوم) *</label>
+                            <input type="number" id="packageDuration" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="paymentMethod">طريقة الدفع *</label>
+                            <select id="paymentMethod" required>
+                                <!-- سيتم ملؤها بالجافاسكريبت -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="notes">ملاحظات</label>
+                            <textarea id="notes" rows="3"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addMemberModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        حفظ العضو
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- مودال تجديد اشتراك -->
+    <div class="modal-overlay" id="renewalModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>تجديد اشتراك عضو</h3>
+                <button class="close-modal" onclick="closeModal('renewalModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="renewalForm">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="memberSearch">ابحث عن العضو *</label>
+                        <div class="search-box">
+                            <input type="text" id="memberSearch" placeholder="اكتب اسم أو كود العضو...">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div id="memberResults" class="search-results" style="display: none;"></div>
+                    </div>
+                    
+                    <div id="renewalDetails" style="display: none;">
+                        <div class="member-info" style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                            <h4>معلومات العضو</h4>
+                            <p id="currentMemberInfo"></p>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="renewalPackageSelect">الباقة الجديدة *</label>
+                                <select id="renewalPackageSelect" required>
+                                    <!-- سيتم ملؤها بالجافاسكريبت -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="renewalStartDate">تاريخ البدء *</label>
+                                <input type="date" id="renewalStartDate" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="renewalPrice">السعر (جنيه) *</label>
+                                <input type="number" id="renewalPrice" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="renewalDuration">المدة (يوم) *</label>
+                                <input type="number" id="renewalDuration" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="renewalPaymentMethod">طريقة الدفع *</label>
+                            <select id="renewalPaymentMethod" required>
+                                <!-- سيتم ملؤها بالجافاسكريبت -->
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('renewalModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="renewSubmitBtn" disabled>
+                        تجديد الاشتراك
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- تحميل ملفات JavaScript -->
+   <script type="module" src="js/app-bootstrap.js"></script>
+<script type="module" src="js/script.js"></script>
+
+    <script>
+        // المتغيرات العامة
+        let allMembers = [];
+// أضف هذه الدالة بعد السطر let allMembers = [];
+
+async function updateStats() {
+    try {
+        if (typeof membersModule !== 'undefined' && membersModule.calculateStats) {
+            const stats = await membersModule.calculateStats();
+            console.log("📊 الإحصائيات المحدثة:", stats);
+            return stats;
+        }
+        return null;
+    } catch (error) {
+        console.error("❌ خطأ في تحديث الإحصائيات:", error);
+        return null;
+    }
+}   
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('تهيئة صفحة إدارة الأعضاء...');
+            
+            // تحميل الباقات في القوائم المنسدلة
+            loadPackagesToSelect('packageSelect');
+            loadPackagesToSelect('renewalPackageSelect');
+            
+            // تحميل طرق الدفع
+            loadPaymentMethodsToSelect('paymentMethod');
+            loadPaymentMethodsToSelect('renewalPaymentMethod');
+            
+            // إعداد تاريخ اليوم كتاريخ افتراضي
+            const today = new Date().toISOString().split('T')[0];
+            
+            const startDateInput = document.getElementById('startDate');
+            const renewalStartDateInput = document.getElementById('renewalStartDate');
+            
+            if (startDateInput) startDateInput.value = today;
+            if (renewalStartDateInput) renewalStartDateInput.value = today;
+            
+            // تحميل قائمة الأعضاء
+            loadMembers();
+            
+            // إعداد نموذج إضافة عضو
+            const addMemberForm = document.getElementById('addMemberForm');
+            if (addMemberForm) {
+                addMemberForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    handleAddMember();
+                });
+            }
+            
+            // إعداد البحث
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                searchInput.addEventListener('input', function(e) {
+                    searchMembers(e.target.value);
+                });
+            }
+            
+            // إعداد نموذج التجديد
+            const renewalForm = document.getElementById('renewalForm');
+            if (renewalForm) {
+                renewalForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    handleRenewal();
+                });
+            }
+            
+            // البحث عن أعضاء للتجديد
+            const memberSearchInput = document.getElementById('memberSearch');
+            if (memberSearchInput) {
+                memberSearchInput.addEventListener('input', function(e) {
+                    const query = e.target.value.trim();
+                    if (query.length < 2) {
+                        const resultsContainer = document.getElementById('memberResults');
+                        if (resultsContainer) {
+                            resultsContainer.style.display = 'none';
+                        }
+                        return;
+                    }
+                    
+                    searchMembersForRenewal(query);
+                });
+            }
+            
+            // إعداد أزرار الإغلاق في المودالات
+            setupModalCloseButtons();
+        });
+
+        // إعداد أزرار الإغلاق في المودالات
+        function setupModalCloseButtons() {
+            const closeButtons = document.querySelectorAll('.close-modal');
+            closeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const modal = this.closest('.modal-overlay');
+                    if (modal) {
+                        modal.classList.remove('active');
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            });
+            
+            // إغلاق المودال عند النقر خارج المحتوى
+            const modals = document.querySelectorAll('.modal-overlay');
+            modals.forEach(modal => {
+                modal.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.remove('active');
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            });
+        }
+
+        // فتح مودال إضافة عضو
+        window.openAddMemberModal = function() {
+            openModal('addMemberModal');
+        };
+
+        // فتح مودال التجديد
+        window.openRenewalModal = function() {
+            openModal('renewalModal');
+        };
+
+        // فتح مودال
+        function openModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        // إغلاق مودال
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        // تحميل الأعضاء
+        // في members.html - تحديث دالة
+        // في members.html - استبدل دالة loadMembers بـ:
+
+async function loadMembers(refreshSingleMemberId = null) {
+    try {
+        const tableBody = document.getElementById('membersTableBody');
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="10" style="text-align: center; padding: 30px;">
+                        <div class="loading">
+                            <div class="loading-spinner"></div>
+                            <p>جاري تحديث البيانات...</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+        
+        if (typeof membersModule !== 'undefined') {
+            // إذا تم تحديد عضو معين، قم بتحديثه فقط
+            if (refreshSingleMemberId) {
+                console.log(`🔄 تحديث العضو ${refreshSingleMemberId} فقط...`);
+                const updatedMember = await membersModule.refreshMember(refreshSingleMemberId);
+                
+                if (updatedMember) {
+                    // تحديث القائمة بالعضو المحدد
+                    const memberIndex = allMembers.findIndex(m => m.id === refreshSingleMemberId);
+                    if (memberIndex !== -1) {
+                        allMembers[memberIndex] = updatedMember;
+                    } else {
+                        allMembers.push(updatedMember);
+                    }
+                }
+            } else {
+                // جلب جميع الأعضاء
+                allMembers = await membersModule.getAllMembers(true); // force refresh
+            }
+            
+            console.log(`📊 تم تحميل ${allMembers.length} عضو`);
+            
+            // عرض الأعضاء
+            displayMembers(allMembers);
+            
+            // عرض حالة كل عضو في console للمساعدة في التصحيح
+            allMembers.forEach(member => {
+                console.log(`👤 ${member.fullName} - ${member.id}: ${member.status} (ينتهي: ${member.endDate})`);
+            });
+            
+            // تحديث قسم الأعضاء الجدد
+            updateNewMembersSection(allMembers);
+        }
+    } catch (error) {
+        console.error("❌ خطأ في تحميل الأعضاء:", error);
+        const tableBody = document.getElementById('membersTableBody');
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="10" style="text-align: center; padding: 30px; color: #f44336;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>حدث خطأ في تحميل البيانات</p>
+                        <button onclick="loadMembers()" class="btn btn-secondary" style="margin-top: 10px;">
+                            إعادة المحاولة
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }
+    }
+}
+        // تحديث قسم الأعضاء الجدد
+        async function updateNewMembersSection(members) {
+            const newMembersSection = document.querySelector('.new-members-section');
+            if (!newMembersSection) return;
+            
+            // حساب الأعضاء الجدد هذا الشهر
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            
+            const newMembers = members.filter(member => {
+                if (member.addedDate || member.startDate) {
+                    const joinDate = new Date(member.addedDate || member.startDate);
+                    return joinDate.getMonth() === currentMonth && 
+                           joinDate.getFullYear() === currentYear;
+                }
+                return false;
+            });
+            
+            if (newMembers.length > 0) {
+                let tableHTML = `
+                    <div class="table-responsive">
+                        <table class="table" style="margin-top: 10px;">
+                            <thead>
+                                <tr>
+                                    <th>الكود</th>
+                                    <th>الاسم</th>
+                                    <th>الباقة</th>
+                                    <th>التاريخ</th>
+                                    <th>المبلغ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                `;
+                
+                newMembers.slice(0, 5).forEach(member => {
+                    tableHTML += `
+                        <tr>
+                            <td>${member.id}</td>
+                            <td>${member.fullName}</td>
+                            <td>${member.packageName}</td>
+                            <td>${member.addedDate || member.startDate}</td>
+                            <td>${member.packagePrice} ج.م</td>
+                        </tr>
+                    `;
+                });
+                
+                tableHTML += `
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+                
+                newMembersSection.innerHTML = `
+                    <div class="section-header">
+                        <h3><i class="fas fa-user-plus"></i> الأعضاء الجدد هذا الشهر (${newMembers.length})</h3>
+                    </div>
+                    ${tableHTML}
+                `;
+            }
+        }
+
+        // عرض الأعضاء في الجدول
+        // عرض الأعضاء في الجدول
+// في members.html - تحديث دالة displayMembers:
+
+// في members.html - تحديث دالة displayMembers:
+
+function displayMembers(members) {
+    const tableBody = document.getElementById('membersTableBody');
+    if (!tableBody) return;
+    
+    if (!members || members.length === 0) {
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="11" style="text-align: center; padding: 30px;">
+                    <i class="fas fa-users-slash" style="font-size: 40px; color: #ccc; margin-bottom: 10px;"></i>
+                    <p>لا توجد أعضاء</p>
+                    <button onclick="openAddMemberModal()" class="btn btn-primary" style="margin-top: 10px;">
+                        <i class="fas fa-plus"></i> إضافة عضو جديد
+                    </button>
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    let tableHTML = '';
+    members.forEach(member => {
+        const statusText = {
+            'active': 'نشط',
+            'expiring': 'قريب الانتهاء',
+            'expired': 'منتهي',
+            'paused': 'متوقف'
+        };
+        
+        const paymentText = {
+            'cash': 'كاش',
+            'vodafone_cash': 'فودافون كاش',
+            'instapay': 'انستا باي'
+        };
+        
+        const genderText = member.gender === 'male' ? 'ذكر' : 'أنثى';
+        
+        // تحديد لون حالة العضوية
+        let statusClass = 'active';
+        if (member.status === 'expiring') statusClass = 'expiring';
+        if (member.status === 'expired') statusClass = 'expired';
+        if (member.status === 'paused' || member.subscriptionStatus === 'paused') statusClass = 'expired';
+        
+        // التحقق إذا كان العضو منتهي أو على وشك الانتهاء
+        const isExpired = member.status === 'expired';
+        const isExpiring = member.status === 'expiring';
+        const isPaused = member.status === 'paused' || member.subscriptionStatus === 'paused';
+        const showRenewButton = (isExpired || isExpiring) && !isPaused;
+        
+        // زر الإيقاف/التفعيل
+        let pauseResumeButton = '';
+        if (isPaused) {
+            pauseResumeButton = `
+                <button class="action-btn resume" title="تفعيل" onclick="resumeMember('${member.id}')">
+                    <i class="fas fa-play"></i>
+                </button>
+            `;
+        } else {
+            pauseResumeButton = `
+                <button class="action-btn pause" title="إيقاف" onclick="pauseMember('${member.id}')">
+                    <i class="fas fa-pause"></i>
+                </button>
+            `;
+        }
+        
+        tableHTML += `
+            <tr>
+                <td>${member.id || 'غير محدد'}</td>
+                <td>
+                    <div class="member-name">
+                        <strong>${member.fullName || 'غير محدد'}</strong>
+                        ${member.phone ? `<div class="member-phone">${member.phone}</div>` : ''}
+                    </div>
+                </td>
+                <td>${member.age || 'غير محدد'}</td>
+                <td>${genderText}</td>
+                <td>${member.packageName || 'غير محدد'}</td>
+                <td>${member.endDate || 'غير محدد'}</td>
+                <td>
+                    <span class="status ${statusClass}" id="status-${member.id}">
+                        ${statusText[member.status] || member.status || 'نشط'}
+                    </span>
+                </td>
+                <td>${paymentText[member.paymentMethod] || member.paymentMethod || 'غير محدد'}</td>
+                <td>
+                    <div class="action-buttons">
+                        <button class="action-btn view" title="عرض" onclick="openMemberProfile('${member.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="action-btn edit" title="تعديل" onclick="editMember('${member.id}')">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn delete" title="حذف" onclick="deleteMember('${member.id}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </td>
+                <td>
+                    ${showRenewButton ? `
+                        <button class="action-btn renew" title="تجديد" onclick="quickRenewMember('${member.id}')">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    ` : `
+                        <button class="action-btn renew-disabled" title="مفعل" disabled>
+                            <i class="fas fa-check"></i>
+                        </button>
+                    `}
+                </td>
+                <td>
+                    ${pauseResumeButton}
+                </td>
+            </tr>
+        `;
+    });
+    
+    tableBody.innerHTML = tableHTML;
+}
+
+        // البحث عن أعضاء
+        async function searchMembers(query) {
+            try {
+                if (typeof membersModule !== 'undefined') {
+                    const members = await membersModule.searchMembers(query);
+                    displayMembers(members);
+                }
+            } catch (error) {
+                console.error("Error searching members:", error);
+                showAlert('خطأ', 'حدث خطأ أثناء البحث', 'error');
+            }
+        }
+
+        // البحث عن أعضاء للتجديد
+        async function searchMembersForRenewal(query) {
+            try {
+                if (typeof membersModule !== 'undefined') {
+                    const members = await membersModule.searchMembers(query);
+                    const resultsContainer = document.getElementById('memberResults');
+                    
+                    if (!resultsContainer) return;
+                    
+                    if (members.length === 0) {
+                        resultsContainer.innerHTML = '<div class="no-results">لا توجد نتائج</div>';
+                        resultsContainer.style.display = 'block';
+                        return;
+                    }
+                    
+                    let resultsHTML = '';
+                    members.slice(0, 5).forEach(member => {
+                        resultsHTML += `
+                            <div class="search-result-item" data-id="${member.id}" onclick="selectMemberForRenewal('${member.id}')">
+                                <div class="result-name">${member.fullName} (${member.id})</div>
+                                <div class="result-info">${member.packageName} - ينتهي في ${member.endDate}</div>
+                            </div>
+                        `;
+                    });
+                    
+                    resultsContainer.innerHTML = resultsHTML;
+                    resultsContainer.style.display = 'block';
+                }
+            } catch (error) {
+                console.error("Error searching members for renewal:", error);
+                const resultsContainer = document.getElementById('memberResults');
+                if (resultsContainer) {
+                    resultsContainer.innerHTML = '<div class="no-results">حدث خطأ أثناء البحث</div>';
+                    resultsContainer.style.display = 'block';
+                }
+            }
+        }
+
+        // تصفية الأعضاء
+       // في members.html - تحديث دالة filterMembers:
+
+window.filterMembers = function(filter) {
+    if (allMembers.length === 0) return;
+    
+    let filteredMembers = allMembers;
+    
+    if (filter === 'active') {
+        filteredMembers = allMembers.filter(m => 
+            m.status === 'active' && 
+            m.subscriptionStatus !== 'paused'
+        );
+    } else if (filter === 'expiring') {
+        filteredMembers = allMembers.filter(m => 
+            m.status === 'expiring' && 
+            m.subscriptionStatus !== 'paused'
+        );
+    } else if (filter === 'expired') {
+        filteredMembers = allMembers.filter(m => 
+            m.status === 'expired' && 
+            m.subscriptionStatus !== 'paused'
+        );
+    } else if (filter === 'paused') {
+        filteredMembers = allMembers.filter(m => 
+            m.status === 'paused' || m.subscriptionStatus === 'paused'
+        );
+    }
+    
+    displayMembers(filteredMembers);
+};
+
+        // عرض العضو
+        window.viewMember = async function(memberId) {
+            try {
+                if (typeof membersModule !== 'undefined') {
+                    const member = await membersModule.getMemberById(memberId);
+                    if (member) {
+                        const genderText = member.gender === 'male' ? 'ذكر' : 'أنثى';
+                        const statusText = {
+                            'active': 'نشط',
+                            'expiring': 'قريب الانتهاء',
+                            'expired': 'منتهي'
+                        };
+                        const paymentText = {
+                            'cash': 'كاش',
+                            'vodafone_cash': 'فودافون كاش',
+                            'instapay': 'انستا باي'
+                        };
+                        
+                        const content = `
+                            <div style="line-height: 1.8;">
+                                <p><strong>الكود:</strong> ${member.id}</p>
+                                <p><strong>الاسم:</strong> ${member.fullName}</p>
+                                <p><strong>العمر:</strong> ${member.age}</p>
+                                <p><strong>الجنس:</strong> ${genderText}</p>
+                                <p><strong>الهاتف:</strong> ${member.phone}</p>
+                                ${member.email ? `<p><strong>البريد الإلكتروني:</strong> ${member.email}</p>` : ''}
+                                <p><strong>الباقة:</strong> ${member.packageName}</p>
+                                <p><strong>السعر:</strong> ${member.packagePrice} جنيه</p>
+                                <p><strong>المدة:</strong> ${member.packageDuration} يوم</p>
+                                <p><strong>تاريخ البدء:</strong> ${member.startDate}</p>
+                                <p><strong>تاريخ الانتهاء:</strong> ${member.endDate}</p>
+                                <p><strong>طريقة الدفع:</strong> ${paymentText[member.paymentMethod]}</p>
+                                <p><strong>الحالة:</strong> ${statusText[member.status]}</p>
+                                <p><strong>تم الإضافة بواسطة:</strong> ${member.addedBy || 'غير معروف'}</p>
+                                <p><strong>تاريخ الإضافة:</strong> ${member.addedDate || 'غير معروف'}</p>
+                                ${member.notes ? `<p><strong>ملاحظات:</strong> ${member.notes}</p>` : ''}
+                            </div>
+                        `;
+                        
+                        showCustomAlert('تفاصيل العضو', content, 'info');
+                    } else {
+                        showAlert('خطأ', 'العضو غير موجود', 'error');
+                    }
+                }
+            } catch (error) {
+                console.error("Error viewing member:", error);
+                showAlert('خطأ', 'حدث خطأ في عرض بيانات العضو', 'error');
+            }
+        };
+
+        // تعديل العضو
+        window.editMember = async function(memberId) {
+            if (typeof membersModule === 'undefined') {
+                showAlert('خطأ', 'نظام الأعضاء غير متاح', 'error');
+                return;
+            }
+            
+            try {
+                const members = await membersModule.getAllMembers();
+                const member = members.find(m => m.id === memberId);
+                
+                if (!member) {
+                    showAlert('خطأ', 'العضو غير موجود', 'error');
+                    return;
+                }
+                
+                // إنشاء نموذج التعديل
+                const editModalHTML = `
+                    <div class="modal-overlay active" id="editMemberModal">
+                        <div class="modal">
+                            <div class="modal-header">
+                                <h3>تعديل العضو</h3>
+                                <button class="close-modal" onclick="closeModal('editMemberModal')">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                            </div>
+                            <form id="editMemberForm">
+                                <div class="modal-body">
+                                    <input type="hidden" id="editMemberId" value="${member.id}">
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="editFirstName">الاسم الأول *</label>
+                                            <input type="text" id="editFirstName" value="${member.firstName || ''}" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="editLastName">الاسم الأخير *</label>
+                                            <input type="text" id="editLastName" value="${member.lastName || ''}" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="editAge">العمر *</label>
+                                            <input type="number" id="editAge" value="${member.age || ''}" min="16" max="80" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="editGender">الجنس *</label>
+                                            <select id="editGender" required>
+                                                <option value="male" ${member.gender === 'male' ? 'selected' : ''}>ذكر</option>
+                                                <option value="female" ${member.gender === 'female' ? 'selected' : ''}>أنثى</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="editPhone">رقم الهاتف *</label>
+                                            <input type="tel" id="editPhone" value="${member.phone || ''}" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="editEmail">البريد الإلكتروني</label>
+                                            <input type="email" id="editEmail" value="${member.email || ''}">
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="editPackageSelect">الباقة *</label>
+                                            <select id="editPackageSelect" required>
+                                                <!-- سيتم ملؤها بالجافاسكريبت -->
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="editStartDate">تاريخ البدء *</label>
+                                            <input type="date" id="editStartDate" value="${member.startDate || ''}" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="editPackagePrice">السعر (جنيه) *</label>
+                                            <input type="number" id="editPackagePrice" value="${member.packagePrice || ''}" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="editPackageDuration">المدة (يوم) *</label>
+                                            <input type="number" id="editPackageDuration" value="${member.packageDuration || ''}" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label for="editPaymentMethod">طريقة الدفع *</label>
+                                            <select id="editPaymentMethod" required>
+                                                <option value="cash" ${member.paymentMethod === 'cash' ? 'selected' : ''}>كاش</option>
+                                                <option value="vodafone_cash" ${member.paymentMethod === 'vodafone_cash' ? 'selected' : ''}>فودافون كاش</option>
+                                                <option value="instapay" ${member.paymentMethod === 'instapay' ? 'selected' : ''}>انستا باي</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="editNotes">ملاحظات</label>
+                                            <textarea id="editNotes" rows="3">${member.notes || ''}</textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-footer">
+                                    <button type="button" class="btn btn-secondary" onclick="closeModal('editMemberModal')">إلغاء</button>
+                                    <button type="submit" class="btn btn-primary">حفظ التعديلات</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                `;
+                
+                // إضافة المودال إلى الصفحة
+                const modalContainer = document.createElement('div');
+                modalContainer.innerHTML = editModalHTML;
+                document.body.appendChild(modalContainer);
+                
+                // تحميل الباقات في القائمة المنسدلة
+              // تحميل الباقات ثم تحديد الباقة الحالية
+await loadPackagesToSelect('editPackageSelect', String(member.packageId));
+
+// تأكد إن القيمة اتحددت
+const editSelect = document.getElementById('editPackageSelect');
+if (editSelect) {
+    editSelect.value = String(member.packageId);
+}
+
+// إضافة مستمع للنموذج
+const editMemberForm = document.getElementById('editMemberForm');
+if (editMemberForm) {
+    editMemberForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        handleEditMember();
+    });
+}
+
+                
+            } catch (error) {
+                console.error("Error editing member:", error);
+                showAlert('خطأ', 'حدث خطأ في تحميل بيانات العضو', 'error');
+            }
+        };
+
+        // معالجة تعديل العضو
+        async function handleEditMember() {
+            try {
+                const memberId = document.getElementById('editMemberId').value;
+                const memberData = {
+                    firstName: document.getElementById('editFirstName').value,
+                    lastName: document.getElementById('editLastName').value,
+                    age: document.getElementById('editAge').value,
+                    gender: document.getElementById('editGender').value,
+                    phone: document.getElementById('editPhone').value,
+                    email: document.getElementById('editEmail').value,
+                    packageId: document.getElementById('editPackageSelect').value,
+                    packageName: document.getElementById('editPackageSelect').options[document.getElementById('editPackageSelect').selectedIndex].text.split(' - ')[0],
+                    packagePrice: document.getElementById('editPackagePrice').value,
+                    packageDuration: document.getElementById('editPackageDuration').value,
+                    startDate: document.getElementById('editStartDate').value,
+                    paymentMethod: document.getElementById('editPaymentMethod').value,
+                    notes: document.getElementById('editNotes').value
+                };
+                
+                // التحقق من البيانات
+                if (!validateMemberData(memberData)) {
+                    return;
+                }
+                
+                // تحديث العضو
+                const success = await membersModule.editMember(memberId, memberData);
+                if (success) {
+                    closeModal('editMemberModal');
+                    showAlert('تم التحديث', 'تم تحديث بيانات العضو بنجاح', 'success');
+                    await loadMembers();
+                    
+                    // تحديث الإحصائيات
+                    if (typeof GymManagement !== 'undefined' && GymManagement.updateStats) {
+                        await GymManagement.updateStats();
+                    }
+                } else {
+                    showAlert('خطأ', 'حدث خطأ أثناء تحديث بيانات العضو', 'error');
+                }
+            } catch (error) {
+                console.error("Error updating member:", error);
+                showAlert('خطأ', `حدث خطأ: ${error.message}`, 'error');
+            }
+        }
+
+        // حذف العضو
+        window.deleteMember = async function(memberId) {
+            if (typeof GymManagement !== 'undefined' && GymManagement.deleteMember) {
+                GymManagement.deleteMember(memberId);
+            } else {
+                // بديل إذا لم يكن GymManagement متوفراً
+                const confirmed = confirm('هل أنت متأكد من حذف هذا العضو؟');
+                if (confirmed) {
+                    try {
+                        const success = await membersModule.deleteMember(memberId, 'حذف يدوي', 'المستخدم');
+                        if (success) {
+                            showAlert('تم الحذف', 'تم حذف العضو بنجاح', 'success');
+                            await loadMembers();
+                        } else {
+                            showAlert('خطأ', 'حدث خطأ أثناء حذف العضو', 'error');
+                        }
+                    } catch (error) {
+                        console.error("Error deleting member:", error);
+                        showAlert('خطأ', 'حدث خطأ أثناء حذف العضو', 'error');
+                    }
+                }
+            }
+        };
+
+        // اختيار عضو للتجديد
+        window.selectMemberForRenewal = async function(memberId) {
+            try {
+                if (typeof membersModule !== 'undefined') {
+                    const members = await membersModule.getAllMembers();
+                    const member = members.find(m => m.id === memberId);
+                    
+                    if (member) {
+                        const resultsContainer = document.getElementById('memberResults');
+                        if (resultsContainer) {
+                            resultsContainer.style.display = 'none';
+                        }
+                        
+                        document.getElementById('memberSearch').value = `${member.fullName} (${member.id})`;
+                        document.getElementById('memberSearch').setAttribute('data-selected-id', memberId);
+                        
+                        const memberInfo = `
+                            <strong>الاسم:</strong> ${member.fullName}<br>
+                            <strong>الباقة الحالية:</strong> ${member.packageName}<br>
+                            <strong>تاريخ الانتهاء:</strong> ${member.endDate}<br>
+                            <strong>الحالة:</strong> ${member.status === 'active' ? 'نشط' : member.status === 'expiring' ? 'قريب الانتهاء' : 'منتهي'}
+                        `;
+                        
+                        document.getElementById('currentMemberInfo').innerHTML = memberInfo;
+                        document.getElementById('renewalDetails').style.display = 'block';
+                        document.getElementById('renewSubmitBtn').disabled = false;
+                    }
+                }
+            } catch (error) {
+                console.error("Error selecting member for renewal:", error);
+                showAlert('خطأ', 'حدث خطأ في اختيار العضو', 'error');
+            }
+        };
+
+        // معالجة إضافة عضو جديد
+        async function handleAddMember() {
+            try {
+                if (typeof membersModule === 'undefined') {
+                    showAlert('خطأ', 'نظام الأعضاء غير متاح', 'error');
+                    return;
+                }
+
+                const memberData = {
+                    firstName: document.getElementById('firstName').value.trim(),
+                    lastName: document.getElementById('lastName').value.trim(),
+                    age: document.getElementById('age').value.trim(),
+                    gender: document.getElementById('gender').value,
+                    phone: document.getElementById('phone').value.trim(),
+                    email: document.getElementById('email').value.trim(),
+                    packageId: document.getElementById('packageSelect').value,
+                    packageName: document.getElementById('packageSelect').options[document.getElementById('packageSelect').selectedIndex].text.split(' - ')[0],
+                    packagePrice: document.getElementById('packagePrice').value.trim(),
+                    packageDuration: document.getElementById('packageDuration').value.trim(),
+                    startDate: document.getElementById('startDate').value,
+                    paymentMethod: document.getElementById('paymentMethod').value,
+                    notes: document.getElementById('notes').value.trim()
+                };
+
+                // التحقق من صحة البيانات
+                if (!validateMemberData(memberData)) {
+                    return;
+                }
+
+                // التحقق من تفرد رقم الهاتف
+                const isUnique = await membersModule.isPhoneUnique(memberData.phone);
+                if (!isUnique) {
+                    showAlert('خطأ', 'رقم الهاتف مسجل مسبقاً', 'error');
+                    return;
+                }
+
+                // عرض رسالة تحميل
+                showLoading(true, 'جاري إضافة العضو...');
+
+                // إضافة العضو
+                const newMember = await membersModule.addMember(memberData);
+                
+                if (newMember) {
+                    closeModal('addMemberModal');
+                    showAlert('تمت الإضافة', `تم إضافة العضو ${newMember.fullName} بنجاح`, 'success');
+                    
+                    // إعادة تعيين النموذج
+               const form = document.getElementById("addMemberForm");
+if (form && typeof form.reset === "function") {
+  form.reset();
+}
+
+                    
+                    // إعادة تحميل القائمة
+                    await loadMembers();
+                    
+                    // تحديث الإحصائيات
+                    if (typeof GymManagement !== 'undefined' && GymManagement.updateStats) {
+                        await GymManagement.updateStats();
+                        if (GymManagement.updateNotificationBadge) {
+                            await GymManagement.updateNotificationBadge();
+                        }
+                    }
+                    
+                } else {
+                    throw new Error('فشل إضافة العضو');
+                }
+                
+            } catch (error) {
+                console.error('❌ خطأ في إضافة العضو:', error);
+                showAlert('خطأ', `حدث خطأ: ${error.message}`, 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // معالجة التجديد
+        // في members.html - تحديث دالة handleRenewal:
+
+async function handleRenewal() {
+    try {
+        if (typeof membersModule === 'undefined') {
+            showAlert('خطأ', 'نظام الأعضاء غير متاح', 'error');
+            return;
+        }
+
+        const memberId = document.getElementById('memberSearch').getAttribute('data-selected-id');
+        if (!memberId) {
+            showAlert('خطأ', 'يرجى اختيار عضو أولاً', 'error');
+            return;
+        }
+
+        const renewalData = {
+            packageId: document.getElementById('renewalPackageSelect').value,
+            packageName: document.getElementById('renewalPackageSelect').options[document.getElementById('renewalPackageSelect').selectedIndex].text.split(' - ')[0],
+            packagePrice: document.getElementById('renewalPrice').value,
+            packageDuration: document.getElementById('renewalDuration').value,
+            startDate: document.getElementById('renewalStartDate').value,
+            paymentMethod: document.getElementById('renewalPaymentMethod').value
+        };
+
+        showLoading(true, 'جاري تجديد الاشتراك...');
+
+        // تجديد اشتراك العضو
+        const success = await membersModule.renewMember(memberId, renewalData);
+        if (success) {
+            closeModal('renewalModal');
+            showAlert('تم التجديد', 'تم تجديد اشتراك العضو بنجاح', 'success');
+            
+            // ⭐ تحديث فوري في الصفحة
+            setTimeout(async () => {
+                await loadMembers(); // إعادة تحميل القائمة
+                await updateMemberStatus(memberId); // تحديث حالة العضو المحدد
+            }, 500);
+            
+            document.getElementById('renewalForm').reset();
+            document.getElementById('renewalDetails').style.display = 'none';
+            document.getElementById('renewSubmitBtn').disabled = true;
+        } else {
+            showAlert('خطأ', 'حدث خطأ أثناء تجديد الاشتراك', 'error');
+        }
+    } catch (error) {
+        console.error("Error renewing membership:", error);
+        showAlert('خطأ', `حدث خطأ: ${error.message}`, 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+// دالة اختبار للتحديث الفوري
+async function forceRefreshMember(memberId) {
+    try {
+        console.log(`🔄 تحديث فوري للعضو ${memberId}`);
+        
+        // 1. تحديث Firebase مباشرة
+        if (typeof membersModule !== 'undefined') {
+            const member = await membersModule.getMemberById(memberId);
+            if (member && member.firebaseId) {
+                const { updateDoc, doc } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+                const db = window.firebaseDB || membersModule.db;
+                
+                await updateDoc(doc(db, "members", member.firebaseId), {
+                    status: 'active',
+                    lastUpdated: new Date().toISOString()
+                });
+                console.log(`✅ تم تحديث Firebase للعضو ${memberId}`);
+            }
+        }
+        
+        // 2. إعادة تحميل القائمة
+        await loadMembers();
+        
+        // 3. تحديث الصفحة
+        await updateMemberStatus(memberId);
+        
+        console.log(`✅ تم التحديث الفوري للعضو ${memberId}`);
+        
+    } catch (error) {
+        console.error(`❌ خطأ في التحديث الفوري:`, error);
+    }
+}
+// في members.html - أضف هذه الدالة:
+
+// دالة لتحديث حالة عضو معين في العرض
+async function updateMemberStatus(memberId) {
+    try {
+        if (typeof membersModule !== 'undefined') {
+            // جلب بيانات العضو المحدثة
+            const member = await membersModule.getMemberById(memberId);
+            if (!member) return;
+            
+            // تحديث الحالة في الصفحة مباشرة
+            const statusElement = document.getElementById(`status-${memberId}`);
+            if (statusElement) {
+                const statusClass = member.status === 'active' ? 'active' : 
+                                  member.status === 'expiring' ? 'expiring' : 'expired';
+                const statusText = member.status === 'active' ? 'نشط' : 
+                                 member.status === 'expiring' ? 'قريب الانتهاء' : 'منتهي';
+                
+                statusElement.className = `status ${statusClass}`;
+                statusElement.textContent = statusText;
+            }
+            
+            // تحديث زر التجديد
+            const renewButton = document.querySelector(`[onclick="quickRenewMember('${memberId}')"]`);
+            if (renewButton && member.status === 'active') {
+                renewButton.outerHTML = `
+                    <button class="action-btn renew-disabled" title="مفعل" disabled>
+                        <i class="fas fa-check"></i>
+                    </button>
+                `;
+            }
+            
+            console.log(`✅ تم تحديث حالة العضو ${memberId} في الصفحة`);
+        }
+    } catch (error) {
+        console.error(`❌ خطأ في تحديث حالة العضو ${memberId}:`, error);
+    }
+}
+        // التحقق من صحة بيانات العضو
+        function validateMemberData(data) {
+            const requiredFields = [
+                { field: 'firstName', name: 'الاسم الأول' },
+                { field: 'lastName', name: 'الاسم الأخير' },
+                { field: 'age', name: 'العمر' },
+                { field: 'gender', name: 'الجنس' },
+                { field: 'phone', name: 'رقم الهاتف' },
+                { field: 'packageId', name: 'الباقة' },
+                { field: 'packagePrice', name: 'السعر' },
+                { field: 'packageDuration', name: 'المدة' },
+                { field: 'startDate', name: 'تاريخ البدء' },
+                { field: 'paymentMethod', name: 'طريقة الدفع' }
+            ];
+
+            for (const { field, name } of requiredFields) {
+                if (!data[field] || data[field].toString().trim() === '') {
+                    showAlert('خطأ', `حقل ${name} مطلوب`, 'error');
+                    return false;
+                }
+            }
+
+            // تحقق من صحة العمر
+            const age = parseInt(data.age);
+            if (isNaN(age) || age < 16 || age > 80) {
+                showAlert('خطأ', 'العمر يجب أن يكون بين 16 و 80 سنة', 'error');
+                return false;
+            }
+
+            // تحقق من صحة الهاتف
+            const phoneRegex = /^01[0-9]{9}$/;
+            if (!phoneRegex.test(data.phone)) {
+                showAlert('خطأ', 'رقم الهاتف غير صحيح. يجب أن يبدأ بـ 01 ويتكون من 11 رقم', 'error');
+                return false;
+            }
+
+            return true;
+        }
+
+        // التحقق من صحة بيانات التجديد
+        function validateRenewalData(data) {
+            const requiredFields = [
+                { field: 'packageId', name: 'الباقة' },
+                { field: 'packagePrice', name: 'السعر' },
+                { field: 'packageDuration', name: 'المدة' },
+                { field: 'startDate', name: 'تاريخ البدء' },
+                { field: 'paymentMethod', name: 'طريقة الدفع' }
+            ];
+
+            for (const { field, name } of requiredFields) {
+                if (!data[field] || data[field].toString().trim() === '') {
+                    showAlert('خطأ', `حقل ${name} مطلوب`, 'error');
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        // عرض تنبيه
+        function showAlert(title, message, type = 'info') {
+            if (typeof GymManagement !== 'undefined' && GymManagement.showCustomAlert) {
+                GymManagement.showCustomAlert(title, message, type);
+            } else {
+                alert(`${title}: ${message}`);
+            }
+        }
+
+        // عرض تنبيه مخصص
+        
+
+        // دالة مساعدة لتحميل الباقات في القوائم المنسدلة
+    async   function loadPackagesToSelect(selectId, selectedId = null) {
+            const select = document.getElementById(selectId);
+            if (select && typeof membersModule !== 'undefined') {
+                const packages =  await membersModule.getAllPackages();
+                select.innerHTML = '<option value="">اختر الباقة</option>';
+                
+                if (!packages || !Array.isArray(packages)) {
+                    select.innerHTML = '<option value="">لا توجد باقات متاحة</option>';
+                    return;
+                }
+                
+                packages.forEach(pkg => {
+                    const option = document.createElement('option');
+                    option.value = pkg.id;
+                    option.textContent = `${pkg.name} - ${pkg.price} ج.م (${pkg.duration} يوم)`;
+                    option.setAttribute('data-price', pkg.price);
+                    option.setAttribute('data-duration', pkg.duration);
+                    
+                    if (selectedId && pkg.id == selectedId) {
+                        option.selected = true;
+                    }
+                    
+                    select.appendChild(option);
+                });
+
+                // إضافة مستمع حدث لتحديث السعر والمدة عند تغيير الباقة
+                select.addEventListener('change', function() {
+                    const selectedOption = this.options[this.selectedIndex];
+                    if (selectedOption.value) {
+                        const isEdit = selectId.includes('edit');
+                        const priceField = document.getElementById(isEdit ? 'editPackagePrice' : (selectId.includes('renewal') ? 'renewalPrice' : 'packagePrice'));
+                        const durationField = document.getElementById(isEdit ? 'editPackageDuration' : (selectId.includes('renewal') ? 'renewalDuration' : 'packageDuration'));
+                        
+                        if (priceField) {
+                            priceField.value = selectedOption.getAttribute('data-price');
+                        }
+                        if (durationField) {
+                            durationField.value = selectedOption.getAttribute('data-duration');
+                        }
+                    }
+                });
+                
+                // إذا كان هناك سعر محدد، قم بتحديث الحقول
+                if (selectedId) {
+                    const selectedOption = select.options[select.selectedIndex];
+                    if (selectedOption.value) {
+                        const isEdit = selectId.includes('edit');
+                        const priceField = document.getElementById(isEdit ? 'editPackagePrice' : (selectId.includes('renewal') ? 'renewalPrice' : 'packagePrice'));
+                        const durationField = document.getElementById(isEdit ? 'editPackageDuration' : (selectId.includes('renewal') ? 'renewalDuration' : 'packageDuration'));
+                        
+                        if (priceField) {
+                            priceField.value = selectedOption.getAttribute('data-price');
+                        }
+                        if (durationField) {
+                            durationField.value = selectedOption.getAttribute('data-duration');
+                        }
+                    }
+                }
+            }
+        }
+
+        // دالة مساعدة لتحميل طرق الدفع في القوائم المنسدلة
+        function loadPaymentMethodsToSelect(selectId) {
+            const select = document.getElementById(selectId);
+            if (select) {
+                select.innerHTML = `
+                    <option value="">اختر طريقة الدفع</option>
+                    <option value="cash">كاش</option>
+                    <option value="vodafone_cash">فودافون كاش</option>
+                    <option value="instapay">انستا باي</option>
+                `;
+            }
+        }
+
+        // دالة لعرض/إخفاء رسالة التحميل
+        function showLoading(show, message = 'جاري التحميل...') {
+            let loadingElement = document.getElementById('loadingOverlay');
+            
+            if (!loadingElement) {
+                loadingElement = document.createElement('div');
+                loadingElement.id = 'loadingOverlay';
+                loadingElement.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0, 0, 0, 0.5);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 9999;
+                    color: white;
+                    font-size: 18px;
+                `;
+                document.body.appendChild(loadingElement);
+            }
+            
+            if (show) {
+                loadingElement.innerHTML = `
+                    <div style="text-align: center; background: white; padding: 30px; border-radius: 10px; color: #333;">
+                        <div class="loading-spinner" style="width: 50px; height: 50px; border: 5px solid #f3f3f3; border-top: 5px solid #2196F3; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 15px;"></div>
+                        <p>${message}</p>
+                    </div>
+                `;
+                loadingElement.style.display = 'flex';
+            } else {
+                loadingElement.style.display = 'none';
+            }
+        }
+
+        // دالة طباعة بسيطة
+      window.printDashboardReport = async function () {
+    try {
+        if (typeof membersModule !== 'undefined') {
+            const report = await membersModule.generateNewMembersReport();
+
+            const monthlyRevenue = report.monthlyRevenue || 0;
+            const newMembersRevenue = report.newMembersRevenue || 0;
+            const renewalsRevenue = monthlyRevenue - newMembersRevenue;
+
+            const printContent = `
+                <div style="padding: 20px; font-family: Arial, sans-serif; text-align: right;">
+                    <h1 style="text-align: center;">تقرير إحصائيات الأعضاء</h1>
+                    <hr>
+
+                    <h2>ملخص الإحصائيات:</h2>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 20px 0;">
+                        <div style="background: #f5f5f5; padding: 15px; border-radius: 8px;">
+                            <h3 style="margin: 0; color: #666;">إجمالي الأعضاء</h3>
+                            <p style="font-size: 24px; font-weight: bold; color: #2196F3;">
+                                ${report.totalMembers || 0}
+                            </p>
+                        </div>
+                        <div style="background: #f5f5f5; padding: 15px; border-radius: 8px;">
+                            <h3 style="margin: 0; color: #666;">الأعضاء الجدد</h3>
+                            <p style="font-size: 24px; font-weight: bold; color: #2196F3;">
+                                ${report.newMembersCount || 0}
+                            </p>
+                        </div>
+                        <div style="background: #f5f5f5; padding: 15px; border-radius: 8px;">
+                            <h3 style="margin: 0; color: #666;">الأعضاء الذكور</h3>
+                            <p style="font-size: 24px; font-weight: bold; color: #2196F3;">
+                                ${report.maleMembers || 0}
+                            </p>
+                        </div>
+                        <div style="background: #f5f5f5; padding: 15px; border-radius: 8px;">
+                            <h3 style="margin: 0; color: #666;">الأعضاء الإناث</h3>
+                            <p style="font-size: 24px; font-weight: bold; color: #2196F3;">
+                                ${report.femaleMembers || 0}
+                            </p>
+                        </div>
+                    </div>
+
+                    <h2>الإيرادات المالية:</h2>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin: 20px 0;">
+                        <div style="background: #e3f2fd; padding: 15px; border-radius: 8px;">
+                            <h3 style="margin: 0; color: #0d47a1;">إجمالي إيراد الشهر</h3>
+                            <p style="font-size: 26px; font-weight: bold; color: #0d47a1;">
+                                ${monthlyRevenue} ج.م
+                            </p>
+                        </div>
+                        <div style="background: #e8f5e9; padding: 15px; border-radius: 8px;">
+                            <h3 style="margin: 0; color: #1b5e20;">إيراد الأعضاء الجدد</h3>
+                            <p style="font-size: 22px; font-weight: bold; color: #1b5e20;">
+                                ${newMembersRevenue} ج.م
+                            </p>
+                        </div>
+                        <div style="background: #fff3e0; padding: 15px; border-radius: 8px;">
+                            <h3 style="margin: 0; color: #e65100;">إيراد التجديدات</h3>
+                            <p style="font-size: 22px; font-weight: bold; color: #e65100;">
+                                ${renewalsRevenue} ج.م
+                            </p>
+                        </div>
+                    </div>
+
+                    ${report.members && report.members.length > 0 ? `
+                        <h2>تفاصيل الأعضاء الجدد:</h2>
+                        <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
+                            <thead>
+                                <tr style="background-color: #2196F3; color: white;">
+                                    <th style="padding: 10px; border: 1px solid #ddd;">الكود</th>
+                                    <th style="padding: 10px; border: 1px solid #ddd;">الاسم</th>
+                                    <th style="padding: 10px; border: 1px solid #ddd;">الباقة</th>
+                                    <th style="padding: 10px; border: 1px solid #ddd;">المبلغ</th>
+                                    <th style="padding: 10px; border: 1px solid #ddd;">التاريخ</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${report.members.map(member => `
+                                    <tr>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">${member.id || ''}</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">${member.fullName || ''}</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">${member.packageName || ''}</td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">
+                                            ${member.packagePrice || 0} ج.م
+                                        </td>
+                                        <td style="padding: 10px; border: 1px solid #ddd;">
+                                            ${member.addedDate || member.startDate || ''}
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    ` : ''}
+
+                    <hr>
+                    <p style="color: #666; font-size: 12px;">
+                        تاريخ التقرير: ${report.printDate || new Date().toLocaleDateString('ar-EG')}<br>
+                        نطاق التقرير: ${report.month || 'غير محدد'}<br>
+                        نظام GYMPRO - جميع الحقوق محفوظة
+                    </p>
+                </div>
+            `;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+
+            setTimeout(() => {
+                printWindow.print();
+                printWindow.close();
+            }, 500);
+
+        } else {
+            alert('نظام الأعضاء غير متاح');
+        }
+    } catch (error) {
+        console.error("Error printing report:", error);
+        showAlert('خطأ', 'حدث خطأ أثناء طباعة التقرير', 'error');
+    }
+};
+
+        // تجديد سريع للعضو
+window.quickRenewMember = async function(memberId) {
+    try {
+        if (!window.membersModule) {
+            showAlert('خطأ', 'نظام الأعضاء غير متاح', 'error');
+            return;
+        }
+        
+        // جلب بيانات العضو
+        const member = await window.membersModule.getMemberById(memberId);
+        if (!member) {
+            showAlert('خطأ', 'العضو غير موجود', 'error');
+            return;
+        }
+        
+        // إنشاء مودال التجديد السريع
+        createQuickRenewModal(member);
+        
+    } catch (error) {
+        console.error("❌ خطأ في تجديد العضو:", error);
+        showAlert('خطأ', 'حدث خطأ في تجديد العضو', 'error');
+    }
+};
+
+// إنشاء مودال التجديد السريع
+function createQuickRenewModal(member) {
+    // إنشاء المودال
+    const modalHTML = `
+        <div class="modal-overlay active" id="quickRenewModal">
+            <div class="modal">
+                <div class="modal-header">
+                    <h3>تجديد اشتراك: ${member.fullName}</h3>
+                    <button class="close-modal" onclick="closeModal('quickRenewModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <form id="quickRenewForm">
+                    <input type="hidden" id="quickRenewMemberId" value="${member.id}">
+                    
+                    <div class="modal-body">
+                        <div class="current-info" style="background: #f5f5f5; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                            <h4>معلومات العضو الحالية</h4>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                                <div>
+                                    <p><strong>الاسم:</strong> ${member.fullName}</p>
+                                    <p><strong>الباقة الحالية:</strong> ${member.packageName}</p>
+                                    <p><strong>السعر السابق:</strong> ${member.packagePrice} ج.م</p>
+                                </div>
+                                <div>
+                                    <p><strong>تاريخ الانتهاء:</strong> ${member.endDate}</p>
+                                    <p><strong>طريقة الدفع:</strong> ${member.paymentMethod === 'cash' ? 'كاش' : 
+                                        member.paymentMethod === 'vodafone_cash' ? 'فودافون كاش' : 'انستا باي'}</p>
+                                    <p><strong>الحالة:</strong> ${member.status === 'expired' ? 'منتهي' : 'قريب الانتهاء'}</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="quickRenewPackageSelect">الباقة الجديدة *</label>
+                                <select id="quickRenewPackageSelect" required>
+                                    <option value="">جاري التحميل...</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="quickRenewStartDate">تاريخ البدء *</label>
+                                <input type="date" id="quickRenewStartDate" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="quickRenewPrice">السعر (جنيه) *</label>
+                                <input type="number" id="quickRenewPrice" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="quickRenewDuration">المدة (يوم) *</label>
+                                <input type="number" id="quickRenewDuration" required>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="quickRenewPaymentMethod">طريقة الدفع *</label>
+                            <select id="quickRenewPaymentMethod" required>
+                                <option value="${member.paymentMethod}">
+                                    ${member.paymentMethod === 'cash' ? 'كاش' : 
+                                      member.paymentMethod === 'vodafone_cash' ? 'فودافون كاش' : 'انستا باي'}
+                                </option>
+                                <option value="cash">كاش</option>
+                                <option value="vodafone_cash">فودافون كاش</option>
+                                <option value="instapay">انستا باي</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="quickRenewNotes">ملاحظات إضافية</label>
+                            <textarea id="quickRenewNotes" rows="2" placeholder="ملاحظات خاصة بالتجديد..."></textarea>
+                        </div>
+                        
+                        <div class="form-group" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                            <div style="display: flex; gap: 10px; align-items: center;">
+                                <input type="checkbox" id="quickRenewSamePackage" style="margin: 0;">
+                                <label for="quickRenewSamePackage" style="margin: 0; cursor: pointer;">
+                                    استخدام نفس الباقة والسعر (${member.packageName} - ${member.packagePrice} ج.م)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-footer" style="display: flex; justify-content: space-between; gap: 10px;">
+                        <div style="display: flex; gap: 10px;">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal('quickRenewModal')">
+                                إلغاء
+                            </button>
+                            <button type="button" class="btn btn-primary" onclick="quickRenewWithCurrentData('${member.id}')">
+                                <i class="fas fa-bolt"></i> تجديد سريع
+                            </button>
+                        </div>
+                        <button type="submit" class="btn btn-success">
+                            <i class="fas fa-save"></i> حفظ وتجديد
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    `;
+    
+    // إضافة المودال إلى الصفحة
+    const modalContainer = document.createElement('div');
+    modalContainer.innerHTML = modalHTML;
+    document.body.appendChild(modalContainer);
+    
+    // تحميل الباقات
+    setTimeout(async () => {
+        await loadPackagesToSelect('quickRenewPackageSelect', member.packageId);
+        
+        // تعيين تاريخ اليوم
+        const today = new Date().toISOString().split('T')[0];
+        const startDateInput = document.getElementById('quickRenewStartDate');
+        if (startDateInput) startDateInput.value = today;
+        
+        // إضافة مستمع للنموذج
+        const quickRenewForm = document.getElementById('quickRenewForm');
+        if (quickRenewForm) {
+            quickRenewForm.addEventListener('submit', async function(e) {
+                e.preventDefault();
+              //  await handleQuickRenew();
+            });
+        }
+        
+        // إضافة مستمع لتغيير الباقة
+        const packageSelect = document.getElementById('quickRenewPackageSelect');
+        if (packageSelect) {
+            packageSelect.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                if (selectedOption.value && selectedOption.getAttribute('data-price')) {
+                    const priceField = document.getElementById('quickRenewPrice');
+                    const durationField = document.getElementById('quickRenewDuration');
+                    
+                    if (priceField) priceField.value = selectedOption.getAttribute('data-price') || '';
+                    if (durationField) durationField.value = selectedOption.getAttribute('data-duration') || '';
+                }
+            });
+        }
+        
+        // إضافة مستمع للـ checkbox
+        const samePackageCheckbox = document.getElementById('quickRenewSamePackage');
+        if (samePackageCheckbox) {
+            samePackageCheckbox.addEventListener('change', function() {
+                if (this.checked) {
+                    document.getElementById('quickRenewPackageSelect').value = member.packageId;
+                    document.getElementById('quickRenewPrice').value = member.packagePrice;
+                    document.getElementById('quickRenewDuration').value = member.packageDuration;
+                    
+                    // تشغيل حدث التغيير
+                    document.getElementById('quickRenewPackageSelect').dispatchEvent(new Event('change'));
+                }
+            });
+        }
+        
+    }, 100);
+}
+
+// معالجة التجديد السريع
+async function handleQuickRenew() {
+    try {
+        const memberId = document.getElementById('quickRenewMemberId').value;
+        if (!memberId) {
+            showAlert('خطأ', 'معرف العضو غير صحيح', 'error');
+            return;
+        }
+        
+        const renewalData = {
+            packageId: document.getElementById('quickRenewPackageSelect').value,
+            packageName: document.getElementById('quickRenewPackageSelect').options[document.getElementById('quickRenewPackageSelect').selectedIndex].text.split(' - ')[0],
+            packagePrice: document.getElementById('quickRenewPrice').value,
+            packageDuration: document.getElementById('quickRenewDuration').value,
+            startDate: document.getElementById('quickRenewStartDate').value,
+            paymentMethod: document.getElementById('quickRenewPaymentMethod').value,
+            notes: document.getElementById('quickRenewNotes').value.trim()
+        };
+        
+        // التحقق من صحة البيانات
+        if (!validateRenewalData(renewalData)) {
+            return;
+        }
+        
+        showLoading(true, 'جاري تجديد الاشتراك...');
+        
+        // تجديد اشتراك العضو
+        const success = await window.membersModule.renewMember(memberId, renewalData);
+        if (success) {
+            closeModal('quickRenewModal');
+            showAlert('تم التجديد', 'تم تجديد اشتراك العضو بنجاح', 'success');
+            await loadMembers();
+            
+            // تحديث الإحصائيات
+            await updateStats();
+        } else {
+            showAlert('خطأ', 'حدث خطأ أثناء تجديد الاشتراك', 'error');
+        }
+        
+    } catch (error) {
+        console.error("❌ خطأ في التجديد السريع:", error);
+        showAlert('خطأ', `حدث خطأ: ${error.message}`, 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// تجديد بنفس البيانات الحالية
+// استبدل الدالة 
+// في members.html - استبدل دالة quickRenewWithCurrentData بـ:
+
+async function quickRenewWithCurrentData(memberId) {
+    try {
+        showLoading(true, 'جاري التجديد التلقائي...');
+        
+        const member = await window.membersModule.getMemberById(memberId);
+        if (!member) {
+            showAlert('خطأ', 'العضو غير موجود', 'error');
+            return;
+        }
+        
+        // استخدام نفس بيانات الباقة
+        const renewalData = {
+            packageId: member.packageId,
+            packageName: member.packageName,
+            packagePrice: member.packagePrice,
+            packageDuration: member.packageDuration,
+            startDate: new Date().toISOString().split('T')[0],
+            paymentMethod: member.paymentMethod,
+            notes: 'تجديد تلقائي بنفس الباقة'
+        };
+        
+        // 1. تجديد اشتراك العضو
+        const success = await window.membersModule.renewMember(memberId, renewalData);
+        
+        if (success) {
+            // 2. انتظر قليلاً ثم قم بتحديث العرض
+            setTimeout(async () => {
+                // تحديث هذا العضو فقط في القائمة
+                await loadMembers(memberId);
+                
+                closeModal('quickRenewModal');
+                showAlert('تم التجديد', `تم تجديد اشتراك ${member.fullName} بنجاح`, 'success');
+                
+                // تحديث الإحصائيات بعد التأكد من تحديث العضو
+                setTimeout(async () => {
+                    await updateStats();
+                }, 1000);
+                
+            }, 1500); // انتظر 1.5 ثانية للتأكد من تحديث Firebase
+            
+        } else {
+            throw new Error('فشل تجديد العضو');
+        }
+        
+    } catch (error) {
+        console.error("❌ خطأ في التجديد التلقائي:", error);
+        showAlert('خطأ', `حدث خطأ: ${error.message || 'فشل التجديد'}`, 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+// في members.html - أضف هذه الدالة:
+
+// دالة لتحديث عرض عضو معين في القائمة
+function updateMemberInTable(member) {
+    try {
+        console.log(`🔄 تحديث العضو ${member.id} في الجدول...`);
+        
+        // البحث عن صف العضو في الجدول
+        const rows = document.querySelectorAll('#membersTableBody tr');
+        let found = false;
+        
+        rows.forEach(row => {
+            const cells = row.cells;
+            if (cells.length >= 10) {
+                const memberIdCell = cells[0].textContent.trim();
+                if (memberIdCell === member.id.toString()) {
+                    found = true;
+                    
+                    // تحديث بيانات الخلايا
+                    // الخلية 0: ID (لا تتغير)
+                    // الخلية 1: الاسم
+                    cells[1].innerHTML = `
+                        <div class="member-name">
+                            <strong>${member.fullName || 'غير محدد'}</strong>
+                            ${member.phone ? `<div class="member-phone">${member.phone}</div>` : ''}
+                        </div>
+                    `;
+                    
+                    // الخلية 5: تاريخ الانتهاء
+                    cells[5].textContent = member.endDate || 'غير محدد';
+                    
+                    // الخلية 6: الحالة
+                    const statusText = {
+                        'active': 'نشط',
+                        'expiring': 'قريب الانتهاء',
+                        'expired': 'منتهي'
+                    };
+                    
+                    const statusClass = member.status === 'active' ? 'active' : 
+                                      member.status === 'expiring' ? 'expiring' : 'expired';
+                    
+                    cells[6].innerHTML = `
+                        <span class="status ${statusClass}" id="status-${member.id}">
+                            ${statusText[member.status] || member.status || 'نشط'}
+                        </span>
+                    `;
+                    
+                    // الخلية 9: زر التجديد
+                    const showRenewButton = member.status === 'expired' || member.status === 'expiring';
+                    cells[9].innerHTML = showRenewButton ? `
+                        <button class="action-btn renew" title="تجديد" onclick="quickRenewMember('${member.id}')">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    ` : `
+                        <button class="action-btn renew-disabled" title="مفعل" disabled>
+                            <i class="fas fa-check"></i>
+                        </button>
+                    `;
+                    
+                    console.log(`✅ تم تحديث صف العضو ${member.id} في الجدول`);
+                }
+            }
+        });
+        
+        if (!found) {
+            console.log(`⚠️ لم يتم العثور على العضو ${member.id} في الجدول`);
+        }
+        
+    } catch (error) {
+        console.error(`❌ خطأ في تحديث الجدول:`, error);
+    }
+}
+// في members.html - أضف هذه الدالة:
+
+// دالة للتحديث الفوري بعد التجديد
+async function forceUpdateAfterRenewal(memberId) {
+    try {
+        console.log(`🚀 تحديث فوري بعد تجديد العضو ${memberId}`);
+        
+        showLoading(true, 'جاري تحديث البيانات...');
+        
+        // 1. انتظر للتأكد من تحديث Firebase
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // 2. تحديث بيانات العضو من Firebase مباشرة
+        if (typeof membersModule !== 'undefined') {
+            const { getDocs, query, collection, where } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+            const db = window.firebaseDB;
+            
+            const q = query(collection(db, "members"), where("id", "==", memberId));
+            const querySnapshot = await getDocs(q);
+            
+            if (!querySnapshot.empty) {
+                const doc = querySnapshot.docs[0];
+                const memberData = {
+                    firebaseId: doc.id,
+                    ...doc.data()
+                };
+                
+                console.log('🔍 بيانات العضو من Firebase:', memberData);
+                
+                // 3. تحديث القائمة مباشرة
+                updateMemberInTable(memberData);
+                
+                // 4. تحديث المصفوفة المحلية
+                const memberIndex = allMembers.findIndex(m => m.id === memberId);
+                if (memberIndex !== -1) {
+                    allMembers[memberIndex] = memberData;
+                }
+                
+                console.log(`✅ تم التحديث الفوري للعضو ${memberId}`);
+            }
+        }
+        
+        // 5. إعادة تحميل كاملة بعد 2 ثانية للتأكد
+        setTimeout(async () => {
+            await loadMembers();
+            showLoading(false);
+        }, 2000);
+        
+    } catch (error) {
+        console.error(`❌ خطأ في التحديث الفوري:`, error);
+        showLoading(false);
+        // حاول إعادة تحميل كاملة كبديل
+        await loadMembers();
+    }
+}
+// جعل الدوال متاحة عالمياً
+window.quickRenewWithCurrentData = quickRenewWithCurrentData;
+// عرض الأعضاء المنتهية والذين على وشك الانتهاء
+window.showExpiringMembers = async function() {
+    try {
+        if (!window.membersModule) {
+            showAlert('خطأ', 'نظام الأعضاء غير متاح', 'error');
+            return;
+        }
+        
+        // جلب جميع الأعضاء
+        const members = await window.membersModule.getAllMembers();
+        
+        // تصفية الأعضاء المنتهية والذين على وشك الانتهاء
+        const expiringMembers = members.filter(member => 
+            member.status === 'expired' || member.status === 'expiring'
+        );
+        
+        if (expiringMembers.length === 0) {
+            showAlert('معلومات', 'لا توجد أعضاء منتهية أو على وشك الانتهاء', 'info');
+            return;
+        }
+        
+        // إنشاء مودال لعرضهم
+        createExpiringMembersModal(expiringMembers);
+        
+    } catch (error) {
+        console.error("❌ خطأ في عرض الأعضاء المنتهية:", error);
+        showAlert('خطأ', 'حدث خطأ في عرض الأعضاء المنتهية', 'error');
+    }
+};
+
+// إنشاء مودال الأعضاء المنتهية
+function createExpiringMembersModal(members) {
+    let membersHTML = '';
+    members.forEach(member => {
+        membersHTML += `
+            <div class="expiring-member" style="background: #f8f9fa; padding: 15px; margin-bottom: 10px; border-radius: 8px; border-left: 4px solid ${member.status === 'expired' ? '#f44336' : '#ff9800'}">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <strong>${member.fullName}</strong>
+                        <div style="font-size: 12px; color: #666;">
+                            <span>${member.packageName} - ينتهي في ${member.endDate}</span>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 5px;">
+                        <button class="action-btn view" onclick="viewMember('${member.id}')">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="action-btn renew" onclick="quickRenewMember('${member.id}')">
+                            <i class="fas fa-sync-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+    
+    const modalHTML = `
+        <div class="modal-overlay active" id="expiringMembersModal">
+            <div class="modal" style="max-width: 600px;">
+                <div class="modal-header">
+                    <h3>الأعضاء المنتهية صلاحيتهم (${members.length})</h3>
+                    <button class="close-modal" onclick="closeModal('expiringMembersModal')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div style="margin-bottom: 20px;">
+                        <button class="btn btn-primary btn-sm" onclick="renewAllExpiringMembers()">
+                            <i class="fas fa-sync-alt"></i> تجديد الكل تلقائياً
+                        </button>
+                        <small style="color: #666; margin-right: 10px;">(باستخدام نفس الباقات)</small>
+                    </div>
+                    <div style="max-height: 400px; overflow-y: auto;">
+                        ${membersHTML}
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('expiringMembersModal')">
+                        إغلاق
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+    
+    const modalContainer = document.createElement('div');
+    modalContainer.innerHTML = modalHTML;
+    document.body.appendChild(modalContainer);
+}
+
+// تجديد جميع الأعضاء المنتهية
+async function renewAllExpiringMembers() {
+    try {
+        if (!window.membersModule) {
+            showAlert('خطأ', 'نظام الأعضاء غير متاح', 'error');
+            return;
+        }
+        
+        const confirmed = await showConfirmDialog(
+            'تجديد جميع الأعضاء المنتهية',
+            'هل تريد تجديد جميع الأعضاء المنتهية تلقائياً باستخدام نفس الباقات والأسعار؟'
+        );
+        
+        if (!confirmed) return;
+        
+        showLoading(true, 'جاري تجديد جميع الأعضاء...');
+        
+        // جلب جميع الأعضاء
+        const members = await window.membersModule.getAllMembers();
+        
+        // تصفية الأعضاء المنتهية
+        const expiringMembers = members.filter(member => 
+            member.status === 'expired' || member.status === 'expiring'
+        );
+        
+        let successCount = 0;
+        let errorCount = 0;
+        
+        // تجديد كل عضو
+        for (const member of expiringMembers) {
+            try {
+                const renewalData = {
+                    packageId: member.packageId,
+                    packageName: member.packageName,
+                    packagePrice: member.packagePrice,
+                    packageDuration: member.packageDuration,
+                    startDate: new Date().toISOString().split('T')[0],
+                    paymentMethod: member.paymentMethod,
+                    notes: 'تجديد تلقائي جماعي'
+                };
+                
+                const success = await window.membersModule.renewMember(member.id, renewalData);
+                if (success) {
+                    successCount++;
+                } else {
+                    errorCount++;
+                }
+                
+            } catch (error) {
+                errorCount++;
+                console.error(`❌ خطأ في تجديد العضو ${member.id}:`, error);
+            }
+        }
+        
+        showLoading(false);
+        
+        if (successCount > 0) {
+            showAlert('تم التجديد', `تم تجديد ${successCount} عضو بنجاح${errorCount > 0 ? `، وفشل ${errorCount}` : ''}`, 'success');
+            await loadMembers();
+            closeModal('expiringMembersModal');
+        } else {
+            showAlert('تحذير', 'لم يتم تجديد أي عضو', 'warning');
+        }
+        
+    } catch (error) {
+        console.error("❌ خطأ في التجديد الجماعي:", error);
+        showAlert('خطأ', 'حدث خطأ في التجديد الجماعي', 'error');
+        showLoading(false);
+    }
+}
+// في members.html - أضف هذه الدوال في النهاية:
+
+// إيقاف اشتراك العضو
+async function pauseMember(memberId) {
+    try {
+        const confirmed = await showConfirmDialog(
+            'إيقاف الاشتراك',
+            'هل أنت متأكد من إيقاف اشتراك هذا العضو؟\nسيتم تعليق عضويته مؤقتاً.'
+        );
+        
+        if (!confirmed) return;
+        
+        showLoading(true, 'جاري إيقاف الاشتراك...');
+        
+        const success = await window.membersModule.toggleMemberStatus(memberId, 'pause');
+        if (success) {
+            showAlert('تم الإيقاف', 'تم إيقاف اشتراك العضو بنجاح', 'success');
+            await loadMembers();
+        } else {
+            showAlert('خطأ', 'حدث خطأ أثناء إيقاف الاشتراك', 'error');
+        }
+        
+    } catch (error) {
+        console.error("❌ خطأ في إيقاف العضو:", error);
+        showAlert('خطأ', `حدث خطأ: ${error.message}`, 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// تفعيل اشتراك العضو
+async function resumeMember(memberId) {
+    try {
+        const confirmed = await showConfirmDialog(
+            'تفعيل الاشتراك',
+            'هل أنت متأكد من تفعيل اشتراك هذا العضو؟\nسيتم استئناف عضويته.'
+        );
+        
+        if (!confirmed) return;
+        
+        showLoading(true, 'جاري تفعيل الاشتراك...');
+        
+        const success = await window.membersModule.toggleMemberStatus(memberId, 'resume');
+        if (success) {
+            showAlert('تم التفعيل', 'تم تفعيل اشتراك العضو بنجاح', 'success');
+            await loadMembers();
+        } else {
+            showAlert('خطأ', 'حدث خطأ أثناء تفعيل الاشتراك', 'error');
+        }
+        
+    } catch (error) {
+        console.error("❌ خطأ في تفعيل العضو:", error);
+        showAlert('خطأ', `حدث خطأ: ${error.message}`, 'error');
+    } finally {
+        showLoading(false);
+    }
+}
+
+// دالة تأكيد
+// في members.html - استبدل دالة showConfirmDialog بـ:
+
+function showConfirmDialog(title, message) {
+    return new Promise((resolvePromise) => {
+        const dialogHTML = `
+            <div class="modal-overlay active" id="confirmDialog">
+                <div class="modal">
+                    <div class="modal-header">
+                        <h3>${title}</h3>
+                        <button class="close-modal" id="closeConfirmDialog">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <div style="text-align: center; padding: 20px 0;">
+                            <div style="width: 60px; height: 60px; background: rgba(33, 150, 243, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                                <i class="fas fa-question-circle" style="font-size: 28px; color: #2196F3;"></i>
+                            </div>
+                            <p style="font-size: 16px; line-height: 1.6;">${message}</p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" id="cancelConfirmBtn">
+                            إلغاء
+                        </button>
+                        <button class="btn btn-primary" id="confirmBtn">
+                            تأكيد
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        const dialogContainer = document.createElement('div');
+        dialogContainer.id = 'confirmDialogContainer';
+        dialogContainer.innerHTML = dialogHTML;
+        document.body.appendChild(dialogContainer);
+        
+        // إضافة مستمعي الأحداث
+        document.getElementById('closeConfirmDialog').addEventListener('click', () => {
+            document.body.removeChild(dialogContainer);
+            resolvePromise(false);
+        });
+        
+        document.getElementById('cancelConfirmBtn').addEventListener('click', () => {
+            document.body.removeChild(dialogContainer);
+            resolvePromise(false);
+        });
+        
+        document.getElementById('confirmBtn').addEventListener('click', () => {
+            document.body.removeChild(dialogContainer);
+            resolvePromise(true);
+        });
+        
+        // إغلاق عند النقر خارج المودال
+        dialogContainer.addEventListener('click', (e) => {
+            if (e.target.id === 'confirmDialogContainer') {
+                document.body.removeChild(dialogContainer);
+                resolvePromise(false);
+            }
+        });
+    });
+}
+window.openMemberProfile = function(memberId) {
+  window.location.href = `member-profile.html?id=${memberId}`;
+};
+
+
+// دالة مساعدة لإغلاق المودال
+function closeModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.remove('active');
+    }
+    document.body.style.overflow = 'auto';
+}
+
+// جعل الدوال متاحة عالمياً
+window.renewAllExpiringMembers = renewAllExpiringMembers;
+    </script>
+
+
+
+</body>
+</html>

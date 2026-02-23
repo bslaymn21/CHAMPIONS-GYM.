@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - نظام إدارة الجيم</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏋️</text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* إضافة أنماط للنافذة المنبثقة */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            animation: modalAppear 0.3s ease-out;
+        }
+        
+        @keyframes modalAppear {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f8f9fa;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .modal-header h3 {
+            margin: 0;
+            color: #333;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: #666;
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .new-members-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .new-members-table th {
+            background-color: #f2f2f2;
+            padding: 15px;
+            text-align: right;
+            font-weight: bold;
+            color: #333;
+            border-bottom: 2px solid #ddd;
+        }
+        
+        .new-members-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            color: #555;
+        }
+        
+        .new-members-table tr:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .member-status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .status-active {
+            background-color: #e7f7ef;
+            color: #0ca678;
+        }
+        
+        .status-pending {
+            background-color: #fff3cd;
+            color: #e6a700;
+        }
+        
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            border-top: 1px solid #eee;
+            text-align: left;
+            background-color: #f8f9fa;
+            border-radius: 0 0 10px 10px;
+        }
+        
+        .total-count {
+            font-weight: bold;
+            color: #4a6baf;
+        }
+        
+        /* تحسين بطاقة الإحصائيات الجديدة */
+        .stat-card[data-stat="new-this-month"] .stat-icon.new-members {
+            background-color: #e3f2fd;
+            color: #1976d2;
+        }
+        
+        .stat-card[data-stat="new-this-month"]:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <!-- الشريط الجانبي -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-dumbbell"></i>
+                <h2>Champions<span>Gym</span></h2>
+            </div>
+            <button class="close-sidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item active">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>لوحة التحكم</span>
+            </a>
+            <a href="members.html" class="menu-item">
+                <i class="fas fa-users"></i>
+                <span>إدارة الأعضاء</span>
+            </a>
+            <!-- <a href="calendar.html" class="menu-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>التقويم والاشتراكات</span>
+            </a> -->
+            <a href="users.html" class="menu-item">
+                <i class="fas fa-user-cog"></i>
+                <span>المستخدمين</span>
+            </a>
+            <a href="packages.html" class="menu-item">
+                <i class="fas fa-box"></i>
+                <span>الاشتراكات</span>
+            </a>
+            <!-- <a href="settings.html" class="menu-item">
+                <i class="fas fa-cog"></i>
+                <span>الإعدادات</span>
+            </a> -->
+            <a href="notifications.html" class="menu-item ">
+                <i class="fas fa-bell"></i>
+                <span>الإشعارات</span>
+                <span class="sidebar-badge" id="sidebarNotificationBadge">0</span>
+            </a>
+            <!-- <a href="renew.html" class="menu-item ">
+                <i class="fas fa-sync-alt"></i>
+                <span>تجديد الاشتراكات</span>
+            </a> -->
+            <a href="deleted-members.html" class="menu-item ">
+                <i class="fas fa-trash-restore"></i>
+                <span>السجلات المحذوفة</span>
+            </a>
+        </div>
+        
+        <div class="user-profile">
+            <div class="user-avatar">م</div>
+            <div class="user-info">
+                <h4>المسؤول الرئيسي</h4>
+                <span>مسؤول</span>
+            </div>
+            
+        </div>
+    </div>
+    
+    <!-- الشريط العلوي -->
+    <div class="top-bar">
+        <button class="menu-toggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <div class="page-title">لوحة التحكم</div>
+        
+        <div class="top-bar-actions">
+         
+            
+            <div class="user-dropdown">
+              <button class="logout-btn" onclick="loginModule.logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>خروج</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- لوحة الإشعارات -->
+    
+    
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <!-- بطاقات الإحصائيات -->
+        <div class="stats-cards">
+            <div class="stat-card" data-stat="total">
+                <div class="stat-icon members">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h3>إجمالي المشتركين</h3>
+                <div class="stat-value">0</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+5 هذا الشهر</span>
+                </div>
+            </div>
+            
+            <!-- بطاقة الإضافات هذا الشهر الجديدة -->
+            <div class="stat-card" data-stat="new-this-month" id="new-this-month-card">
+                <div class="stat-icon new-members">
+                    <i class="fas fa-user-plus"></i>
+                </div>
+                <h3>الإضافات هذا الشهر</h3>
+                <div class="stat-value">0</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-chart-line"></i>
+                    <span>إجمالي الإضافات الجديدة</span>
+                </div>
+            </div>
+            
+            <div class="stat-card" data-stat="male">
+                <div class="stat-icon male">
+                    <i class="fas fa-male"></i>
+                </div>
+                <h3>المشتركين الرجال</h3>
+                <div class="stat-value">0</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+3 هذا الشهر</span>
+                </div>
+            </div>
+            
+            <div class="stat-card" data-stat="female">
+                <div class="stat-icon female">
+                    <i class="fas fa-female"></i>
+                </div>
+                <h3>المشتركين النساء</h3>
+                <div class="stat-value">0</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+2 هذا الشهر</span>
+                </div>
+            </div>
+            
+            <div class="stat-card" data-stat="revenue">
+                <div class="stat-icon revenue">
+                    <i class="fas fa-money-bill-wave"></i>
+                </div>
+                <h3>إيرادات الشهر</h3>
+                <div class="stat-value">0 ج.م</div>
+                <div class="stat-change positive">
+                    <i class="fas fa-arrow-up"></i>
+                    <span>+15% عن الشهر الماضي</span>
+                </div>
+            </div>
+            
+            <div class="stat-card" data-stat="expiring">
+                <div class="stat-icon expiring">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <h3>على وشك الانتهاء</h3>
+                <div class="stat-value">0</div>
+                <div class="stat-change negative">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>يتطلب متابعة</span>
+                </div>
+            </div>
+            
+            <div class="stat-card" data-stat="expired">
+                <div class="stat-icon expired">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3>المنتهية</h3>
+                <div class="stat-value">0</div>
+                <div class="stat-change negative">
+                    <i class="fas fa-arrow-down"></i>
+                    <span>يتطلب تجديد</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- النشاط الأخير -->
+      
+            <div class="activity-list">
+                <!-- سيتم ملؤها بالجافاسكريبت -->
+                <div class="loading">
+                    <div class="loading-spinner"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة منبثقة لعرض الأعضاء المضافين هذا الشهر -->
+    <div class="modal-overlay" id="newMembersModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>الأعضاء المضافين هذا الشهر</h3>
+                <button class="close-modal" id="closeModal">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="newMembersContent">
+                    <!-- سيتم ملؤها بالبيانات -->
+                    <div class="loading">
+                        <div class="loading-spinner"></div>
+                        <p>جاري تحميل البيانات...</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <p>إجمالي الأعضاء المضافين هذا الشهر: <span class="total-count" id="totalNewMembers">0</span> عضو</p>
+            </div>
+        </div>
+    </div>
+  <!-- إضافة هذا الكود قبل </body> مباشرة -->
+<div class="modal-overlay" id="logoutModal" style="display: none;">
+    <div class="modal">
+        <div class="modal-header">
+            <h3><i class="fas fa-sign-out-alt"></i> تأكيد تسجيل الخروج</h3>
+            <button class="close-form" onclick="hideLogoutModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div style="text-align: center; padding: 20px 0;">
+                <div style="width: 80px; height: 80px; background: rgba(244, 67, 54, 0.1); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                    <i class="fas fa-sign-out-alt" style="font-size: 36px; color: #f44336;"></i>
+                </div>
+                <h4 style="margin-bottom: 10px;">هل أنت متأكد من تسجيل الخروج؟</h4>
+                <p style="color: #666;">سيتم إغلاق الجلسة الحالية والعودة لصفحة الدخول</p>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" onclick="hideLogoutModal()">إلغاء</button>
+            <button class="btn btn-danger" onclick="confirmLogout()">تسجيل الخروج</button>
+        </div>
+    </div>
+</div>
+   <script type="module" src="js/app-bootstrap.js"></script>
+<script type="module" src="js/script.js"></script>
+<script type="module" src="js/login.js"></script>
+   
+    
+    <script>
+    // الحصول على الشهر الحالي
+    const currentMonth = new Date().getMonth();
+    const currentYear = new Date().getFullYear();
+    
+    // تحديث قيمة البطاقة
+    document.addEventListener('DOMContentLoaded', async function() {
+        const newMembersCard = document.querySelector('[data-stat="new-this-month"] .stat-value');
+        
+        // إضافة حدث النقر على بطاقة الإضافات هذا الشهر
+        const newThisMonthCard = document.getElementById('new-this-month-card');
+        const newMembersModal = document.getElementById('newMembersModal');
+        const closeModalBtn = document.getElementById('closeModal');
+        
+        if (newThisMonthCard) {
+            newThisMonthCard.addEventListener('click', async function() {
+                await openNewMembersModal();
+            });
+        }
+        
+        if (closeModalBtn) {
+            closeModalBtn.addEventListener('click', function() {
+                closeNewMembersModal();
+            });
+        }
+        
+        // إغلاق النافذة عند النقر خارجها
+        if (newMembersModal) {
+            newMembersModal.addEventListener('click', function(e) {
+                if (e.target === newMembersModal) {
+                    closeNewMembersModal();
+                }
+            });
+        }
+        
+        // تحميل بيانات الأعضاء عند فتح النافذة
+        async function openNewMembersModal() {
+            newMembersModal.style.display = 'flex';
+            await renderNewMembersTable();
+        }
+        
+        function closeNewMembersModal() {
+            newMembersModal.style.display = 'none';
+        }
+        
+        // استبدل الدالة renderNewMembersTable في صفحتك بـ:
+
+async function renderNewMembersTable() {
+    const newMembersContent = document.getElementById('newMembersContent');
+    const totalCountElement = document.getElementById('totalNewMembers');
+    const newMembersCard = document.querySelector('[data-stat="new-this-month"] .stat-value');
+    
+    // عرض تحميل
+    newMembersContent.innerHTML = `
+        <div class="loading">
+            <div class="loading-spinner"></div>
+            <p>جاري تحميل البيانات...</p>
+        </div>
+    `;
+    
+    try {
+        // جلب بيانات الأعضاء الجدد هذا الشهر
+        let filteredNewMembers = [];
+        
+        if (typeof membersModule !== 'undefined') {
+            console.log('🔄 جلب الأعضاء الجدد هذا الشهر...');
+            filteredNewMembers = await membersModule.getNewMembersThisMonth();
+            
+            // تحديث البطاقة مباشرة
+            if (newMembersCard) {
+                newMembersCard.textContent = filteredNewMembers.length;
+                console.log(`📊 تحديث بطاقة الإضافات: ${filteredNewMembers.length}`);
+            }
+        } else {
+            console.error('❌ membersModule غير محمل');
+        }
+        
+        if (filteredNewMembers.length === 0) {
+            newMembersContent.innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-user-slash" style="font-size: 48px; margin-bottom: 20px;"></i>
+                    <h3>لا توجد إضافات جديدة هذا الشهر</h3>
+                    <p>لم يتم إضافة أي أعضاء جدد خلال الشهر الحالي.</p>
+                    <button onclick="refreshNewMembers()" style="margin-top: 20px; padding: 10px 20px; background: #4a6baf; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                        <i class="fas fa-sync-alt"></i> تحديث البيانات
+                    </button>
+                </div>
+            `;
+            totalCountElement.textContent = '0';
+            return;
+        }
+        
+        let tableHTML = `
+            <div class="table-responsive">
+                <table class="new-members-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>كود العضو</th>
+                            <th>اسم العضو</th>
+                            <th>تاريخ الانضمام</th>
+                            <th>نوع الاشتراك</th>
+                            <th>المبلغ</th>
+                            <th>رقم الهاتف</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        `;
+        
+        filteredNewMembers.forEach((member, index) => {
+            const statusClass = member.status === 'active' ? 'status-active' : 
+                              member.status === 'expiring' ? 'status-pending' : 'status-expired';
+            const statusText = member.status === 'active' ? 'نشط' : 
+                             member.status === 'expiring' ? 'قريب الانتهاء' : 'منتهي';
+            
+            // تنسيق التاريخ - حاول العثور على تاريخ الإضافة بأي طريقة
+            let joinDate;
+            if (member.addedTimestamp) {
+                joinDate = new Date(member.addedTimestamp);
+            } else if (member.addedDate) {
+                joinDate = new Date(member.addedDate);
+            } else if (member.startDate) {
+                joinDate = new Date(member.startDate);
+            } else if (member.createdAt) {
+                joinDate = new Date(member.createdAt);
+            } else {
+                joinDate = new Date(); // تاريخ اليوم كبديل
+            }
+            
+            const formattedDate = joinDate.toLocaleDateString('ar-EG', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            tableHTML += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${member.id || 'غير محدد'}</strong></td>
+                    <td>${member.fullName || member.firstName + ' ' + member.lastName || 'غير محدد'}</td>
+                    <td>${formattedDate}</td>
+                    <td>${member.packageName || 'غير محدد'}</td>
+                    <td>${member.packagePrice || member.totalPaid || 0} ج.م</td>
+                    <td>${member.phone || 'غير محدد'}</td>
+                    <td><span class="member-status ${statusClass}">${statusText}</span></td>
+                </tr>
+            `;
+        });
+        
+        tableHTML += `
+                    </tbody>
+                </table>
+            </div>
+        `;
+        
+        newMembersContent.innerHTML = tableHTML;
+        totalCountElement.textContent = filteredNewMembers.length;
+        
+        // تحديث البطاقة مرة أخرى للتأكد
+        if (newMembersCard) {
+            newMembersCard.textContent = filteredNewMembers.length;
+        }
+        
+        console.log(`✅ تم عرض ${filteredNewMembers.length} عضو جديد`);
+        
+    } catch (error) {
+        console.error('❌ خطأ في تحميل بيانات الأعضاء:', error);
+        newMembersContent.innerHTML = `
+            <div class="no-data">
+                <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 20px; color: #f44336;"></i>
+                <h3>حدث خطأ في تحميل البيانات</h3>
+                <p>${error.message}</p>
+                <button onclick="renderNewMembersTable()" style="margin-top: 20px; padding: 10px 20px; background: #f44336; color: white; border: none; border-radius: 5px; cursor: pointer;">
+                    <i class="fas fa-redo"></i> إعادة المحاولة
+                </button>
+            </div>
+        `;
+    }
+}
+
+// دالة مساعدة للتحديث
+function refreshNewMembers() {
+    console.log('🔄 تحديث بيانات الأعضاء الجدد...');
+    renderNewMembersTable();
+}
+        
+        // تحديث البطاقات الأخرى باستخدام بيانات حقيقية
+        await updateDashboardStats();
+        
+        // إغلاق النافذة المنبثقة باستخدام مفتاح ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const newMembersModal = document.getElementById('newMembersModal');
+                if (newMembersModal && newMembersModal.style.display === 'flex') {
+                    newMembersModal.style.display = 'none';
+                }
+            }
+        });
+    });
+    
+    // دالة لتحديث إحصائيات لوحة التحكم
+    // أضف هذا الجزء في دالة updateDashboardStats:
+
+async function updateDashboardStats() {
+    try {
+        if (typeof membersModule === 'undefined') {
+            console.warn('⚠️ membersModule غير محمل');
+            return;
+        }
+        
+        // جلب الإحصائيات الحقيقية
+        const stats = await membersModule.calculateStats();
+        
+        // جلب الأعضاء الجدد هذا الشهر بشكل منفصل
+        const newMembersThisMonth = await membersModule.getNewMembersThisMonth();
+        const newMembersCount = newMembersThisMonth.length;
+        
+        console.log(`📊 إحصائيات: إجمالي ${stats.totalMembers} | جديد الشهر: ${newMembersCount}`);
+        
+        // تحديث كل بطاقة
+        document.querySelectorAll('.stat-card').forEach(card => {
+            const statType = card.getAttribute('data-stat');
+            const valueElement = card.querySelector('.stat-value');
+            
+            if (!valueElement) return;
+            
+            switch(statType) {
+                case 'total':
+                    valueElement.textContent = stats.totalMembers || 0;
+                    break;
+                case 'male':
+                    valueElement.textContent = stats.maleMembers || 0;
+                    break;
+                case 'female':
+                    valueElement.textContent = stats.femaleMembers || 0;
+                    break;
+                case 'revenue':
+                    valueElement.textContent = `${stats.monthlyRevenue || 0} ج.م`;
+                    break;
+                case 'expiring':
+                    valueElement.textContent = stats.expiringMembers || 0;
+                    break;
+                case 'expired':
+                    valueElement.textContent = stats.expiredMembers || 0;
+                    break;
+                case 'new-this-month':
+                    // تحديث من المتغير الذي حصلنا عليه
+                    valueElement.textContent = newMembersCount || 0;
+                    
+                    // تحديث النص التوضيحي
+                    const statChangeElement = card.querySelector('.stat-change span');
+                    if (statChangeElement) {
+                        statChangeElement.textContent = `إجمالي الإضافات الجديدة`;
+                    }
+                    break;
+            }
+        });
+        
+        console.log('✅ تم تحديث إحصائيات لوحة التحكم');
+        
+    } catch (error) {
+        console.error('❌ خطأ في تحديث الإحصائيات:', error);
+    }
+}
+ // استبدل كل دوال الخروج القديمة بهذا الكود:
+
+function logoutUser() {
+    const modal = document.getElementById('logoutModal');
+    if (modal) {
+        modal.style.display = 'flex';
+    } else {
+        console.error('❌ نافذة تأكيد الخروج غير موجودة');
+        // الخروج مباشرة إذا النافذة مش موجودة
+        performLogout();
+    }
+}
+
+function hideLogoutModal() {
+    const modal = document.getElementById('logoutModal');
+    if (modal) {
+        modal.style.display = 'none';
+    }
+}
+
+function confirmLogout() {
+    hideLogoutModal();
+    performLogout();
+}
+
+
+
+// تأكد من تعريف دالة showAlert إذا مش موجودة
+function showAlert(title, message, type = 'info') {
+    // دالة لعرض التنبيهات (نسخها من كود المساعد)
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type}`;
+    alertDiv.innerHTML = `
+        <i class="fas ${type === 'success' ? 'fa-check-circle' : 
+                        type === 'error' ? 'fa-exclamation-circle' : 
+                        type === 'warning' ? 'fa-exclamation-triangle' : 'fa-info-circle'}" 
+           style="font-size: 20px;"></i>
+        <div>
+            <strong>${title}</strong>
+            <p style="margin: 5px 0 0 0;">${message}</p>
+        </div>
+    `;
+    
+    // أضف ستايل للـ alert إذا مش موجود
+    alertDiv.style.cssText = `
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        right: 20px;
+        padding: 15px 20px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        z-index: 10000;
+        max-width: 500px;
+        margin: 0 auto;
+        animation: alertSlideIn 0.3s ease;
+    `;
+    
+    // ألوان التنبيهات
+    if (type === 'success') {
+        alertDiv.style.backgroundColor = '#d4edda';
+        alertDiv.style.color = '#155724';
+        alertDiv.style.border = '1px solid #c3e6cb';
+    } else if (type === 'error') {
+        alertDiv.style.backgroundColor = '#f8d7da';
+        alertDiv.style.color = '#721c24';
+        alertDiv.style.border = '1px solid #f5c6cb';
+    } else if (type === 'warning') {
+        alertDiv.style.backgroundColor = '#fff3cd';
+        alertDiv.style.color = '#856404';
+        alertDiv.style.border = '1px solid #ffeaa7';
+    } else {
+        alertDiv.style.backgroundColor = '#d1ecf1';
+        alertDiv.style.color = '#0c5460';
+        alertDiv.style.border = '1px solid #bee5eb';
+    }
+    
+    document.body.appendChild(alertDiv);
+    
+    setTimeout(() => {
+        alertDiv.remove();
+    }, 5000);
+}
+
+ 
+window.logoutUser = logoutUser;
+window.hideLogoutModal = hideLogoutModal;
+</script>
+</body>
+</html>

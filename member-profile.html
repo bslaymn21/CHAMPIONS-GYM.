@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>ملف العضو - Gym System</title>
+    <link rel="stylesheet" href="css/style.css">
+     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏋️</text></svg>">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+<!-- ===== Sidebar ===== -->
+<div class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <i class="fas fa-dumbbell"></i>
+            <h2>Champions<span>Gym</span></h2>
+        </div>
+    </div>
+
+    <div class="sidebar-menu">
+        <!-- <a href="dashboard.html" class="menu-item">
+            <i class="fas fa-chart-line"></i> لوحة التحكم
+        </a> -->
+        <a href="members.html" class="menu-item ">
+            <i class="fas fa-users"></i> الأعضاء
+        </a>
+        <!-- <a href="packages.html" class="menu-item">
+            <i class="fas fa-box"></i> الباقات
+        </a> -->
+        <!-- <a href="notifications.html" class="menu-item">
+            <i class="fas fa-bell"></i> الإشعارات
+        </a> -->
+    </div>
+</div>
+
+<!-- ===== Main Content ===== -->
+<div class="main-content">
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="page-title">
+            ملف العضو
+        </div>
+    </div>
+
+    <!-- ===== Member Header ===== -->
+    <div class="card" id="memberHeader">
+        <h2 id="memberName">...</h2>
+        <p id="memberCode" class="text-muted">كود العضو: ---</p>
+        <span id="memberStatus" class="status active">نشط</span>
+    </div>
+
+    <!-- ===== Member Info ===== -->
+    <div class="grid-2">
+
+        <div class="card">
+            <h3>📋 البيانات الأساسية</h3>
+            <ul class="info-list">
+                <li><strong>الهاتف:</strong> <span id="phone"></span></li>
+                <li><strong>العمر:</strong> <span id="age"></span></li>
+                <li><strong>الجنس:</strong> <span id="gender"></span></li>
+                <li><strong>البريد:</strong> <span id="email"></span></li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h3>💳 الاشتراك الحالي</h3>
+            <ul class="info-list">
+                <li><strong>الباقة:</strong> <span id="package"></span></li>
+                <li><strong>السعر:</strong> <span id="price"></span> ج.م</li>
+                <li><strong>المدة:</strong> <span id="duration"></span> يوم</li>
+                <li><strong>البداية:</strong> <span id="startDate"></span></li>
+                <li><strong>الانتهاء:</strong> <span id="endDate"></span></li>
+                <li><strong>الدفع:</strong> <span id="payment"></span></li>
+            </ul>
+        </div>
+
+    </div>
+
+    <!-- ===== History ===== -->
+    <div class="card">
+        <h3>🕒 السجل</h3>
+        <div id="historyTimeline" class="timeline">
+            جاري التحميل...
+        </div>
+    </div>
+
+</div>
+
+<script type="module">
+import { membersModule } from "./js/members.js";
+
+const params = new URLSearchParams(window.location.search);
+const memberId = params.get("id");
+
+if (!memberId) {
+    alert("معرف العضو غير موجود");
+    window.location.href = "members.html";
+}
+
+async function loadMemberProfile() {
+    const member = await membersModule.getMemberById(memberId);
+    if (!member) {
+        alert("العضو غير موجود");
+        return;
+    }
+
+    document.getElementById("memberName").textContent = member.fullName;
+    document.getElementById("memberCode").textContent = `كود العضو: ${member.id}`;
+    document.getElementById("memberStatus").textContent = translateStatus(member.status);
+    document.getElementById("memberStatus").className = `status ${member.status}`;
+
+    document.getElementById("phone").textContent = member.phone || "-";
+    document.getElementById("age").textContent = member.age || "-";
+    document.getElementById("gender").textContent = member.gender === "male" ? "ذكر" : "أنثى";
+    document.getElementById("email").textContent = member.email || "-";
+
+    document.getElementById("package").textContent = member.packageName;
+    document.getElementById("price").textContent = member.packagePrice;
+    document.getElementById("duration").textContent = member.packageDuration;
+    document.getElementById("startDate").textContent = member.startDate;
+    document.getElementById("endDate").textContent = member.endDate;
+    document.getElementById("payment").textContent = translatePayment(member.paymentMethod);
+
+    loadHistory();
+}
+
+async function loadHistory() {
+    const history = await membersModule.getMemberHistory(memberId);
+    const container = document.getElementById("historyTimeline");
+
+    if (!history || history.length === 0) {
+        container.innerHTML = "<p class='text-muted'>لا يوجد سجل حتى الآن</p>";
+        return;
+    }
+
+    container.innerHTML = history.map(h => `
+        <div class="timeline-item">
+            <div class="timeline-icon ${h.type}">
+                <i class="fas fa-circle"></i>
+            </div>
+            <div class="timeline-content">
+                <h4>${h.title}</h4>
+                <p>${h.details}</p>
+                <small>${h.date}</small>
+                ${h.amount ? `<span class="amount">${h.amount} ج.م</span>` : ""}
+            </div>
+        </div>
+    `).join("");
+}
+
+function translateStatus(status) {
+    return {
+        active: "نشط",
+        expiring: "قريب الانتهاء",
+        expired: "منتهي",
+        paused: "موقوف"
+    }[status] || status;
+}
+
+function translatePayment(p) {
+    return {
+        cash: "كاش",
+        vodafone_cash: "فودافون كاش",
+        instapay: "انستا باي"
+    }[p] || p;
+}
+
+loadMemberProfile();
+</script>
+
+</body>
+</html>

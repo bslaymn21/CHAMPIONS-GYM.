@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة الجيم - تسجيل الدخول</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22></text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-header">
+            <div class="logo">
+                <i class="fas fa-dumbbell"></i>
+                <h1>Champions<span>Gym</span></h1>
+            </div>
+            <p>نظام إدارة الجيم والاشتراكات</p>
+        </div>
+        
+        <div class="login-box">
+            <h2>تسجيل الدخول</h2>
+            <form id="loginForm">
+                <div class="input-group">
+                    <label for="username"><i class="fas fa-user"></i> اسم المستخدم</label>
+                    <input type="text" id="username" placeholder="أدخل اسم المستخدم" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="password"><i class="fas fa-lock"></i> كلمة المرور</label>
+                    <input type="password" id="password" placeholder="أدخل كلمة المرور" required>
+                </div>
+                
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> دخول
+                </button>
+                
+                <div class="login-error" id="loginError"></div>
+            </form>
+            
+            <div class="login-footer">
+                <p>© 2024 نظام إدارة الجيم. جميع الحقوق محفوظة.</p>
+            </div>
+        </div>
+    </div>
+<script type="module" src="js/app-bootstrap.js"></script>
+
+    <script type="module" src="js/members.js"></script>
+    <script type="module" src="js/user.js"></script> 
+    <script src="js/login.js"></script>
+    <script type="module" src="js/script.js"></script>
+    
+</body>
+</html>

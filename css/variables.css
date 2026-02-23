@@ -1,0 +1,16 @@
+:root {
+  --primary: #1e88e5;
+  --bg: #f7f7f7;
+  --radius: 12px;
+  --text: #222;
+}
+.container {
+  max-width: 1280px;
+  margin: auto;
+  padding: 16px;
+}
+@media (max-width: 1200px) {}
+@media (max-width: 992px) {}
+@media (max-width: 768px) {}
+@media (max-width: 480px) {}
+

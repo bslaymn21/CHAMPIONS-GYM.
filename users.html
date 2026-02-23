@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المستخدمين - نظام إدارة الجيم</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏋️</text></svg>">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- الشريط الجانبي -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-dumbbell"></i>
+                <h2>Champions<span>Gym</span></h2>
+            </div>
+            <button class="close-sidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>لوحة التحكم</span>
+            </a>
+            <a href="members.html" class="menu-item">
+                <i class="fas fa-users"></i>
+                <span>إدارة الأعضاء</span>
+            </a>
+            <a href="users.html" class="menu-item active">
+                <i class="fas fa-user-cog"></i>
+                <span>المستخدمين</span>
+            </a>
+            <a href="packages.html" class="menu-item">
+                <i class="fas fa-box"></i>
+                <span>الاشتراكات</span>
+            </a>
+            <!-- <a href="settings.html" class="menu-item">
+                <i class="fas fa-cog"></i>
+                <span>الإعدادات</span>
+            </a> -->
+            <a href="notifications.html" class="menu-item">
+                <i class="fas fa-bell"></i>
+                <span>الإشعارات</span>
+                 <span class="sidebar-badge" id="sidebarNotificationBadge">0</span>
+            </a>
+            <!-- <a href="renew.html" class="menu-item">
+                <i class="fas fa-sync-alt"></i>
+                <span>تجديد الاشتراكات</span>
+            </a> -->
+            <a href="deleted-members.html" class="menu-item">
+                <i class="fas fa-trash-restore"></i>
+                <span>السجلات المحذوفة</span>
+            </a>
+        </div>
+        <div class="user-profile">
+            <div class="user-avatar">م</div>
+            <div class="user-info">
+                <h4>المسؤول الرئيسي</h4>
+                <span>مسؤول</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- الشريط العلوي -->
+    <div class="top-bar">
+        <button class="menu-toggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <div class="page-title">إدارة المستخدمين</div>
+        
+        <!-- <div class="top-bar-actions">
+            <button class="notification-btn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge">3</span>
+            </button>
+        </div> -->
+    </div>
+    
+    <!-- لوحة الإشعارات -->
+    <!-- <div class="notifications-panel">
+        <div class="notifications-header">
+            <h3>الإشعارات</h3>
+            <button class="mark-all-read">تحديد الكل كمقروء</button>
+        </div>
+        <div class="notifications-list">
+            <!-- سيتم ملؤها بالجافاسكريبت -->
+        </div>
+    </div> -->
+    
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <!-- رأس الصفحة -->
+        <div class="page-header">
+            <h1>إدارة المستخدمين</h1>
+            <div class="page-actions">
+                <button class="btn btn-primary" id="addUserBtn">
+                    <i class="fas fa-plus"></i>
+                    <span>إضافة مستخدم جديد</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- جدول المستخدمين -->
+        <div class="table-container">
+            <div class="table-header">
+                <div class="table-title">قائمة المستخدمين</div>
+                <div class="table-filters">
+                    <select class="filter-select" id="userFilter">
+                        <option value="all">جميع المستخدمين</option>
+                        <option value="admin">المسؤولون فقط</option>
+                        <option value="assistant">المساعدون فقط</option>
+                        <option value="viewer">المتفرجون فقط</option>
+                        <option value="online">المتصلون فقط</option>
+                        <option value="offline">غير المتصلين</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table users-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>اسم المستخدم</th>
+                            <th>الاسم الكامل</th>
+                            <th>الدور</th>
+                            <th>البريد الإلكتروني</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- سيتم ملؤها بالجافاسكريبت -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- إحصائيات المستخدمين -->
+        <div class="stats-cards" style="margin-top: 30px;">
+            <div class="stat-card">
+                <div class="stat-icon members" style="background-color: rgba(33, 150, 243, 0.1); color: var(--info);">
+                    <i class="fas fa-user-shield"></i>
+                </div>
+                <h3>المسؤولون</h3>
+                <div class="stat-value" id="adminCount">0</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon male" style="background-color: rgba(255, 152, 0, 0.1); color: var(--warning);">
+                    <i class="fas fa-user-tie"></i>
+                </div>
+                <h3>المساعدون</h3>
+                <div class="stat-value" id="assistantCount">0</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon female" style="background-color: rgba(76, 175, 80, 0.1); color: var(--success);">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h3>المتفرجون</h3>
+                <div class="stat-value" id="viewerCount">0</div>
+            </div>
+            
+            <div class="stat-card">
+                <div class="stat-icon revenue" style="background-color: rgba(156, 39, 176, 0.1); color: #9c27b0;">
+                    <i class="fas fa-wifi"></i>
+                </div>
+                <h3>المتصلون الآن</h3>
+                <div class="stat-value" id="onlineCount">0</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال إضافة مستخدم جديد -->
+    <div class="modal-overlay" id="addUserModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>إضافة مستخدم جديد</h3>
+                <button class="close-modal" onclick="closeAddUserModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addUserForm">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newUsername">اسم المستخدم *</label>
+                            <input type="text" id="newUsername" required>
+                            <small style="color: var(--text-light);">سيستخدم هذا الاسم لتسجيل الدخول</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="newPassword">كلمة المرور *</label>
+                            <input type="password" id="newPassword" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newFullName">الاسم الكامل *</label>
+                            <input type="text" id="newFullName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="newUserRole">الدور *</label>
+                            <select id="newUserRole" required>
+                                <option value="">اختر الدور</option>
+                                <option value="admin">مسؤول</option>
+                                <option value="assistant">مساعد</option>
+                                <option value="viewer">متفرج</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="newEmail">البريد الإلكتروني (اختياري)</label>
+                            <input type="email" id="newEmail">
+                        </div>
+                        <div class="form-group">
+                            <label for="newPhone">رقم الهاتف (اختياري)</label>
+                            <input type="tel" id="newPhone">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userPermissions">الصلاحيات</label>
+                        <div id="userPermissions" style="background: #f5f5f5; padding: 15px; border-radius: 8px;">
+                            <div id="permissionsList">
+                                <p>حدد الدور أولاً لعرض الصلاحيات</p>
+                            </div>
+                        </div>
+                        <small style="color: var(--text-light);">سيتم تعيين الصلاحيات تلقائياً حسب الدور</small>
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddUserModal()">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        حفظ المستخدم
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نموذج تعديل المستخدم -->
+    <div id="editUserModal" class="modal-overlay">
+        <div class="modal" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>تعديل المستخدم</h3>
+                <button class="close-modal" onclick="closeEditUserModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editUserForm">
+                    <input type="hidden" id="editUserId">
+                    
+                    <div class="form-group">
+                        <label for="editUsername">اسم المستخدم *</label>
+                        <input type="text" id="editUsername" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editName">الاسم الكامل *</label>
+                        <input type="text" id="editName" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editEmail">البريد الإلكتروني</label>
+                        <input type="email" id="editEmail">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editPhone">رقم الهاتف</label>
+                        <input type="tel" id="editPhone">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editRole">الدور *</label>
+                        <select id="editRole" required>
+                            <option value="">اختر الدور</option>
+                            <option value="admin">مسؤول</option>
+                            <option value="assistant">مساعد</option>
+                            <option value="viewer">متفرج</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editPassword">كلمة المرور الجديدة</label>
+                        <input type="password" id="editPassword" placeholder="اتركه فارغاً إذا لم ترد التغيير">
+                        <small style="color: #666;">اترك الحقل فارغاً للحفاظ على كلمة المرور الحالية</small>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeEditUserModal()">
+                    إلغاء
+                </button>
+                <button class="btn btn-primary" onclick="saveUserChanges()">
+                    <i class="fas fa-save"></i> حفظ التغييرات
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- استيراد الملفات -->
+  <script type="module" src="js/app-bootstrap.js"></script>
+<script type="module" src="js/script.js"></script>
+
+    
+    
+   <script>
+    // متغيرات عامة
+    let allUsers = [];  
+    
+    // تهيئة الصفحة عند التحميل
+    document.addEventListener('DOMContentLoaded', function() {
+        initUsersPage();
+    });
+    
+    // تهيئة صفحة المستخدمين
+    async function initUsersPage() {
+        try {
+            console.log('🔄 تهيئة صفحة المستخدمين...');
+            
+            // إعداد الأحداث
+            setupEventListeners();
+            
+            // تحميل المستخدمين
+            await loadUsers();
+            
+            console.log('✅ صفحة المستخدمين جاهزة');
+        } catch (error) {
+            console.error('❌ خطأ في تهيئة صفحة المستخدمين:', error);
+        }
+    }
+    
+    // إعداد مستمعي الأحداث
+    function setupEventListeners() {
+        // زر إضافة مستخدم جديد - استخدم onClick مباشرة
+        const addUserBtn = document.getElementById('addUserBtn');
+        if (addUserBtn) {
+            addUserBtn.addEventListener('click', function() {
+                openAddUserModal();
+            });
+        }
+        
+        // تصفية المستخدمين
+        const userFilter = document.getElementById('userFilter');
+        if (userFilter) {
+            userFilter.addEventListener('change', function() {
+                filterUsers(this.value);
+            });
+        }
+        
+        // نموذج إضافة مستخدم
+        const addUserForm = document.getElementById('addUserForm');
+        if (addUserForm) {
+            addUserForm.addEventListener('submit', handleAddUser);
+        }
+        
+        // تحديث الصلاحيات عند تغيير الدور
+        const roleSelect = document.getElementById('newUserRole');
+        if (roleSelect) {
+            roleSelect.addEventListener('change', function() {
+                updatePermissionsByRole(this.value);
+            });
+        }
+    }
+    
+    // تحميل المستخدمين
+    async function loadUsers() {
+        try {
+            showLoading();
+            
+            if (!window.usersModule) {
+                console.error('❌ usersModule غير متوفر');
+                return;
+            }
+            
+            allUsers = await window.usersModule.getAllUsers();
+            
+            if (Array.isArray(allUsers)) {
+                displayUsers(allUsers);
+                updateUserStats(allUsers);
+            } else {
+                console.error('❌ بيانات المستخدمين غير صالحة:', allUsers);
+                showEmptyTable();
+            }
+        } catch (error) {
+            console.error('❌ خطأ في تحميل المستخدمين:', error);
+            showError('حدث خطأ في تحميل المستخدمين');
+        }
+    }
+    
+    // عرض المستخدمين في الجدول
+    function displayUsers(users) {
+        const tableBody = document.getElementById('usersTableBody');
+        if (!tableBody) return;
+        
+        if (!users || users.length === 0) {
+            showEmptyTable();
+            return;
+        }
+        
+        let html = '';
+        users.forEach((user, index) => {
+            const statusClass = user.status === 'online' ? 'status-online' : 'status-offline';
+            const statusText = user.status === 'online' ? 'متصل' : 'غير متصل';
+            const roleText = getRoleText(user.role);
+            
+            html += `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${user.username || ''}</td>
+                    <td>${user.name || ''}</td>
+                    <td><span class="role-badge role-${user.role}">${roleText}</span></td>
+                    <td>${user.email || '-'}</td>
+                    <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-info" onclick="editUser('${user.id}')" title="تعديل">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteUser('${user.id}', '${user.username}')" title="حذف">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        });
+        
+        tableBody.innerHTML = html;
+    }
+    
+    // عرض حالة التحميل
+    function showLoading() {
+        const tableBody = document.getElementById('usersTableBody');
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 40px;">
+                        <div class="loading">
+                            <div class="loading-spinner"></div>
+                            <p>جاري تحميل المستخدمين...</p>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+    }
+    
+    // عرض جدول فارغ
+    function showEmptyTable() {
+        const tableBody = document.getElementById('usersTableBody');
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 40px; color: #666;">
+                        <i class="fas fa-users" style="font-size: 48px; margin-bottom: 15px; opacity: 0.5;"></i>
+                        <p>لا توجد مستخدمين</p>
+                        <button class="btn btn-primary" onclick="openAddUserModal()">
+                            <i class="fas fa-plus"></i> إضافة مستخدم جديد
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }
+    }
+    
+    // عرض خطأ
+    function showError(message) {
+        const tableBody = document.getElementById('usersTableBody');
+        if (tableBody) {
+            tableBody.innerHTML = `
+                <tr>
+                    <td colspan="7" style="text-align: center; padding: 40px; color: #dc3545;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 15px;"></i>
+                        <p>${message}</p>
+                        <button class="btn btn-primary" onclick="loadUsers()">
+                            <i class="fas fa-redo"></i> إعادة المحاولة
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }
+    }
+    
+    // تحديث إحصائيات المستخدمين
+    function updateUserStats(users) {
+        if (!Array.isArray(users)) return;
+        
+        const adminCount = users.filter(u => u.role === 'admin').length;
+        const assistantCount = users.filter(u => u.role === 'assistant').length;
+        const viewerCount = users.filter(u => u.role === 'viewer').length;
+        const onlineCount = users.filter(u => u.status === 'online').length;
+        
+        document.getElementById('adminCount').textContent = adminCount;
+        document.getElementById('assistantCount').textContent = assistantCount;
+        document.getElementById('viewerCount').textContent = viewerCount;
+        document.getElementById('onlineCount').textContent = onlineCount;
+    }
+    
+    // تصفية المستخدمين
+    function filterUsers(filter) {
+        let filteredUsers = allUsers;
+        
+        switch(filter) {
+            case 'admin':
+                filteredUsers = allUsers.filter(u => u.role === 'admin');
+                break;
+            case 'assistant':
+                filteredUsers = allUsers.filter(u => u.role === 'assistant');
+                break;
+            case 'viewer':
+                filteredUsers = allUsers.filter(u => u.role === 'viewer');
+                break;
+            case 'online':
+                filteredUsers = allUsers.filter(u => u.status === 'online');
+                break;
+            case 'offline':
+                filteredUsers = allUsers.filter(u => u.status === 'offline');
+                break;
+        }
+        
+        displayUsers(filteredUsers);
+    }
+    
+    // الحصول على نص الدور
+    function getRoleText(role) {
+        const roles = {
+            'admin': 'مسؤول',
+            'assistant': 'مساعد',
+            'viewer': 'متفرج'
+        };
+        return roles[role] || role;
+    }
+    
+    // فتح مودال إضافة مستخدم
+    function openAddUserModal() {
+        try {
+            // الطريقة الأولى: استخدام GymManagement إذا كان متوفراً
+            if (window.GymManagement && typeof window.GymManagement.openModal === 'function') {
+                window.GymManagement.openModal('addUserModal');
+            } 
+            // الطريقة الثانية: فتح المودال مباشرة
+            else {
+                const modal = document.getElementById('addUserModal');
+                if (modal) {
+                    modal.style.display = 'flex';
+                    modal.style.opacity = '1';
+                    modal.style.visibility = 'visible';
+                    modal.style.zIndex = '9999';
+                }
+            }
+            
+            // تحديث الصلاحيات
+            setTimeout(() => {
+                const roleSelect = document.getElementById('newUserRole');
+                if (roleSelect && roleSelect.value) {
+                    updatePermissionsByRole(roleSelect.value);
+                } else {
+                    document.getElementById('permissionsList').innerHTML = '<p>حدد الدور أولاً لعرض الصلاحيات</p>';
+                }
+            }, 100);
+        } catch (error) {
+            console.error('❌ خطأ في فتح مودال إضافة مستخدم:', error);
+            
+            // الطريقة الثالثة: البديل في حالة الخطأ
+            const modal = document.getElementById('addUserModal');
+            if (modal) {
+                modal.style.display = 'block';
+                modal.classList.add('show');
+            }
+        }
+    }
+    
+    // إغلاق مودال إضافة مستخدم
+    function closeAddUserModal() {
+        try {
+            // الطريقة الأولى: استخدام GymManagement إذا كان متوفراً
+            if (window.GymManagement && typeof window.GymManagement.closeModal === 'function') {
+                const modal = document.getElementById('addUserModal');
+                window.GymManagement.closeModal(modal);
+            } 
+            // الطريقة الثانية: إغلاق المودال مباشرة
+            else {
+                const modal = document.getElementById('addUserModal');
+                if (modal) {
+                    modal.style.display = 'none';
+                    modal.style.opacity = '0';
+                    modal.style.visibility = 'hidden';
+                    modal.style.zIndex = '-1';
+                }
+            }
+            
+            // إعادة تعيين النموذج
+            const addUserForm = document.getElementById('addUserForm');
+            if (addUserForm) {
+                addUserForm.reset();
+            }
+        } catch (error) {
+            console.error('❌ خطأ في إغلاق مودال إضافة مستخدم:', error);
+            
+            // الطريقة الثالثة: البديل في حالة الخطأ
+            const modal = document.getElementById('addUserModal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+        }
+    }
+    
+    // تحديث الصلاحيات حسب الدور
+    function updatePermissionsByRole(role) {
+        const permissionsList = document.getElementById('permissionsList');
+        if (!permissionsList || !window.usersModule) return;
+        
+        const permissions = window.usersModule.getPermissionsByRole(role);
+        
+        if (!permissions || permissions.length === 0) {
+            permissionsList.innerHTML = '<p>لا توجد صلاحيات محددة</p>';
+            return;
+        }
+        
+        let permissionsHTML = '<ul style="list-style: none; padding: 0; margin: 0;">';
+        permissions.forEach(permission => {
+            const permissionText = getPermissionText(permission);
+            permissionsHTML += `
+                <li style="margin-bottom: 8px; display: flex; align-items: center;">
+                    <i class="fas fa-check-circle" style="color: var(--success); margin-left: 10px;"></i>
+                    ${permissionText}
+                </li>
+            `;
+        });
+        permissionsHTML += '</ul>';
+        
+        permissionsList.innerHTML = permissionsHTML;
+    }
+    
+    // الحصول على نص الصلاحية
+    function getPermissionText(permission) {
+        const permissionsMap = {
+            'all': 'جميع الصلاحيات',
+            'view_members': 'عرض الأعضاء',
+            'add_members': 'إضافة أعضاء',
+            'renew_subscriptions': 'تجديد الاشتراكات',
+            'view_stats': 'عرض الإحصائيات',
+            'view_calendar': 'عرض التقويم',
+            'manage_users': 'إدارة المستخدمين',
+            'manage_packages': 'إدارة الباقات',
+            'manage_settings': 'إدارة الإعدادات'
+        };
+        
+        return permissionsMap[permission] || permission;
+    }
+    
+    // معالجة إضافة مستخدم جديد
+    async function handleAddUser(event) {
+        event.preventDefault();
+        
+        const userData = {
+            username: document.getElementById('newUsername').value.trim(),
+            password: document.getElementById('newPassword').value,
+            name: document.getElementById('newFullName').value.trim(),
+            role: document.getElementById('newUserRole').value,
+            email: document.getElementById('newEmail').value.trim(),
+            phone: document.getElementById('newPhone').value.trim()
+        };
+        
+        // التحقق من صحة البيانات
+        if (!userData.username || !userData.password || !userData.name || !userData.role) {
+            showAlert('خطأ', 'يرجى ملء جميع الحقول المطلوبة', 'error');
+            return;
+        }
+        
+        // التحقق من صحة كلمة المرور
+        if (userData.password.length < 6) {
+            showAlert('خطأ', 'كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error');
+            return;
+        }
+        
+        // إظهار حالة التحميل على زر الحفظ
+        const submitButton = event.target.querySelector('button[type="submit"]');
+        const originalText = submitButton.innerHTML;
+        submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإضافة...';
+        submitButton.disabled = true;
+        
+        try {
+            console.log('🔄 إضافة مستخدم جديد:', userData.username);
+            
+            // التحقق من وجود usersModule
+            if (!window.usersModule) {
+                throw new Error('نظام المستخدمين غير متوفر');
+            }
+            
+            // إضافة المستخدم
+            const newUser = await window.usersModule.addUser(userData);
+            
+            // إعادة زر الحفظ إلى حالته الأصلية
+            submitButton.innerHTML = originalText;
+            submitButton.disabled = false;
+            
+            if (newUser) {
+                closeAddUserModal();
+                
+                // عرض رسالة نجاح
+                showAlert('تمت الإضافة', `تم إضافة المستخدم "${userData.username}" بنجاح`, 'success');
+                
+                // تحديث قائمة المستخدمين
+                await loadUsers();
+            } else {
+                throw new Error('فشل إضافة المستخدم');
+            }
+        } catch (error) {
+            console.error('❌ خطأ في إضافة المستخدم:', error);
+            
+            // إعادة زر الحفظ إلى حالته الأصلية
+            submitButton.innerHTML = originalText;
+            submitButton.disabled = false;
+            
+            let errorMessage = 'حدث خطأ أثناء إضافة المستخدم';
+            if (error.message.includes('اسم المستخدم موجود بالفعل')) {
+                errorMessage = 'اسم المستخدم موجود بالفعل';
+            } else if (error.message.includes('Firebase غير متوفر')) {
+                errorMessage = 'لا يمكن الاتصال بخادم البيانات، سيتم الإضافة محلياً';
+            } else if (error.message) {
+                errorMessage = error.message;
+            }
+            
+            showAlert('خطأ', errorMessage, 'error');
+        }
+    }
+    
+    // دالة مساعدة لعرض التنبيهات
+    function showAlert(title, message, type = 'info') {
+        if (window.GymManagement && typeof window.GymManagement.showCustomAlert === 'function') {
+            window.GymManagement.showCustomAlert(title, message, type);
+        } else {
+            alert(`${title}: ${message}`);
+        }
+    }
+    
+    // تعديل مستخدم
+    async function editUser(userId) {
+        try {
+            console.log('🔄 تحميل بيانات المستخدم للتعديل:', userId);
+            
+            // إظهار حالة التحميل
+            const editButton = event.target.closest('button');
+            const originalHTML = editButton.innerHTML;
+            editButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            editButton.disabled = true;
+            
+            // جلب بيانات المستخدم
+            const user = await window.usersModule.getUserById(userId);
+            
+            // إعادة زر التعديل إلى حالته الأصلية
+            editButton.innerHTML = originalHTML;
+            editButton.disabled = false;
+            
+            if (!user) {
+                showAlert('خطأ', 'لم يتم العثور على المستخدم', 'error');
+                return;
+            }
+            
+            // ملء النموذج
+            document.getElementById('editUserId').value = userId;
+            document.getElementById('editUsername').value = user.username || '';
+            document.getElementById('editName').value = user.name || '';
+            document.getElementById('editEmail').value = user.email || '';
+            document.getElementById('editPhone').value = user.phone || '';
+            document.getElementById('editRole').value = user.role || '';
+            
+            // فتح المودال
+            const modal = document.getElementById('editUserModal');
+            if (modal) {
+                if (window.GymManagement && typeof window.GymManagement.openModal === 'function') {
+                    window.GymManagement.openModal('editUserModal');
+                } else {
+                    modal.style.display = 'flex';
+                }
+            }
+            
+            console.log('✅ تم تحميل بيانات المستخدم:', user.username);
+        } catch (error) {
+            console.error('❌ خطأ في تحميل بيانات المستخدم:', error);
+            
+            // إعادة زر التعديل إلى حالته الأصلية في حالة الخطأ
+            const editButton = event.target.closest('button');
+            if (editButton) {
+                editButton.innerHTML = '<i class="fas fa-edit"></i>';
+                editButton.disabled = false;
+            }
+            
+            showAlert('خطأ', 'حدث خطأ في تحميل بيانات المستخدم: ' + error.message, 'error');
+        }
+    }
+    
+    // إغلاق مودال تعديل المستخدم
+    function closeEditUserModal() {
+        try {
+            const modal = document.getElementById('editUserModal');
+            if (modal) {
+                if (window.GymManagement && typeof window.GymManagement.closeModal === 'function') {
+                    window.GymManagement.closeModal(modal);
+                } else {
+                    modal.style.display = 'none';
+                }
+                document.getElementById('editUserForm').reset();
+                document.getElementById('editUserId').value = '';
+            }
+        } catch (error) {
+            console.error('❌ خطأ في إغلاق مودال التعديل:', error);
+            const modal = document.getElementById('editUserModal');
+            if (modal) modal.style.display = 'none';
+        }
+    }
+    
+    // حفظ تغييرات المستخدم
+    async function saveUserChanges() {
+        const userId = document.getElementById('editUserId').value;
+        const userData = {
+            username: document.getElementById('editUsername').value.trim(),
+            name: document.getElementById('editName').value.trim(),
+            email: document.getElementById('editEmail').value.trim(),
+            phone: document.getElementById('editPhone').value.trim(),
+            role: document.getElementById('editRole').value,
+            password: document.getElementById('editPassword').value || null
+        };
+        
+        // التحقق من صحة البيانات
+        if (!userData.username || !userData.name || !userData.role) {
+            showAlert('خطأ', 'يرجى ملء جميع الحقول المطلوبة', 'error');
+            return;
+        }
+        
+        // إظهار حالة التحميل
+        const saveButton = event.target;
+        const originalHTML = saveButton.innerHTML;
+        saveButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الحفظ...';
+        saveButton.disabled = true;
+        
+        try {
+            console.log('🔄 تحديث المستخدم:', userId);
+            
+            // تحديث المستخدم
+            const success = await window.usersModule.updateUser(userId, userData);
+            
+            // إعادة الزر إلى حالته الأصلية
+            saveButton.innerHTML = originalHTML;
+            saveButton.disabled = false;
+            
+            if (success) {
+                closeEditUserModal();
+                
+                // عرض رسالة نجاح
+                showAlert('تم التحديث', 'تم تحديث بيانات المستخدم بنجاح', 'success');
+                
+                // تحديث قائمة المستخدمين
+                await loadUsers();
+            } else {
+                throw new Error('فشل تحديث المستخدم');
+            }
+        } catch (error) {
+            console.error('❌ خطأ في تحديث المستخدم:', error);
+            
+            // إعادة الزر إلى حالته الأصلية
+            saveButton.innerHTML = originalHTML;
+            saveButton.disabled = false;
+            
+            showAlert('خطأ', error.message || 'حدث خطأ أثناء تحديث المستخدم', 'error');
+        }
+    }
+    
+    // حذف مستخدم
+    async function deleteUser(userId, username) {
+        if (!confirm(`هل أنت متأكد من حذف المستخدم "${username}"؟\n\nملاحظة: لا يمكن التراجع عن هذا الإجراء.`)) {
+            return;
+        }
+        
+        // إظهار حالة التحميل
+        const deleteButton = event.target.closest('button');
+        const originalHTML = deleteButton.innerHTML;
+        deleteButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+        deleteButton.disabled = true;
+        
+        try {
+            console.log('🔄 حذف المستخدم:', userId);
+            
+            // التحقق من إمكانية الحذف
+            const canDelete = await window.usersModule.canDeleteUser(userId);
+            if (!canDelete) {
+                showAlert('تحذير', 'لا يمكن حذف هذا المستخدم لأنه المسؤول الوحيد في النظام', 'warning');
+                deleteButton.innerHTML = originalHTML;
+                deleteButton.disabled = false;
+                return;
+            }
+            
+            // حذف المستخدم
+            const success = await window.usersModule.deleteUser(userId);
+            
+            // إعادة الزر إلى حالته الأصلية
+            deleteButton.innerHTML = originalHTML;
+            deleteButton.disabled = false;
+            
+            if (success) {
+                // عرض رسالة نجاح
+                showAlert('تم الحذف', 'تم حذف المستخدم بنجاح', 'success');
+                
+                // تحديث قائمة المستخدمين
+                await loadUsers();
+            } else {
+                throw new Error('فشل حذف المستخدم');
+            }
+        } catch (error) {
+            console.error('❌ خطأ في حذف المستخدم:', error);
+            
+            // إعادة الزر إلى حالته الأصلية
+            deleteButton.innerHTML = originalHTML;
+            deleteButton.disabled = false;
+            
+            showAlert('خطأ', error.message || 'حدث خطأ أثناء حذف المستخدم', 'error');
+        }
+    }
+    
+    // جعل جميع الدوال متاحة عالمياً
+    window.openAddUserModal = openAddUserModal;
+    window.closeAddUserModal = closeAddUserModal;
+    window.editUser = editUser;
+    window.closeEditUserModal = closeEditUserModal;
+    window.saveUserChanges = saveUserChanges;
+    window.deleteUser = deleteUser;
+    window.loadUsers = loadUsers;
+    window.filterUsers = filterUsers;
+    window.showAlert = showAlert;
+</script>
+</body>
+</html>

@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الاشتراكات - نظام إدارة الجيم</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏋️</text></svg>">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+</head>
+<body>
+    <!-- الشريط الجانبي -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i class="fas fa-dumbbell"></i>
+             <h2>Champions<span>Gym</span></h2>
+            </div>
+            <button class="close-sidebar">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="dashboard.html" class="menu-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>لوحة التحكم</span>
+            </a>
+            <a href="members.html" class="menu-item">
+                <i class="fas fa-users"></i>
+                <span>إدارة الأعضاء</span>
+            </a>
+            <a href="users.html" class="menu-item">
+                <i class="fas fa-user-cog"></i>
+                <span>المستخدمين</span>
+            </a>
+            <a href="packages.html" class="menu-item active">
+                <i class="fas fa-box"></i>
+                <span>الاشتراكات</span>
+            </a>
+            <a href="notifications.html" class="menu-item">
+                <i class="fas fa-bell"></i>
+                <span>الإشعارات</span>
+                <span class="sidebar-badge" id="sidebarNotificationBadge">0</span>
+            </a>
+            <!-- <a href="renew.html" class="menu-item">
+                <i class="fas fa-sync-alt"></i>
+                <span>تجديد الاشتراكات</span>
+            </a> -->
+            <a href="deleted-members.html" class="menu-item">
+                <i class="fas fa-trash-restore"></i>
+                <span>السجلات المحذوفة</span>
+            </a>
+        </div>
+        
+        <div class="user-profile">
+            <div class="user-avatar">م</div>
+            <div class="user-info">
+                <h4>المسؤول الرئيسي</h4>
+                <span>مسؤول</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- الشريط العلوي -->
+    <div class="top-bar">
+        <button class="menu-toggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        
+        <div class="page-title">إدارة الاشتراكات</div>
+        
+        <!-- <div class="top-bar-actions">
+            <button class="notification-btn">
+                <i class="fas fa-bell"></i>
+                <span class="notification-badge">0</span>
+            </button>
+        </div> -->
+    </div>
+    
+    <!-- المحتوى الرئيسي -->
+    <div class="main-content">
+        <!-- رأس الصفحة -->
+        <div class="page-header">
+            <h1>إدارة الاشتراكات</h1>
+            <div class="page-actions">
+                <button class="btn btn-primary" onclick="openAddPackageModal()">
+                    <i class="fas fa-plus"></i>
+                    <span>إضافة باقة جديدة</span>
+                </button>
+            </div>
+        </div>
+        
+        <!-- شبكة الباقات -->
+        <div class="packages-grid">
+            <!-- سيتم ملؤها بالجافاسكريبت -->
+            <div class="loading" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                <div class="loading-spinner"></div>
+                <p>جاري تحميل الباقات...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- مودال إضافة باقة جديدة -->
+    <div class="modal-overlay" id="addPackageModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>إضافة باقة جديدة</h3>
+                <button class="close-modal" onclick="closeModal('addPackageModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="addPackageForm">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="packageName">اسم الباقة *</label>
+                            <input type="text" id="packageName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="packageStatus">الحالة</label>
+                            <select id="packageStatus">
+                                <option value="active">نشط</option>
+                                <option value="inactive">غير نشط</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="packagePrice">السعر (جنيه) *</label>
+                            <input type="number" id="packagePrice" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="packageDuration">المدة (يوم) *</label>
+                            <input type="number" id="packageDuration" required min="1">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="packageFeatures">المميزات *</label>
+                        <textarea id="packageFeatures" rows="4" required placeholder="أدخل المميزات مفصولة بفواصل"></textarea>
+                        <small style="color: var(--text-light);">مثال: وصول غير محدود, تدريب شخصي, ساونا</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="packageDescription">الوصف</label>
+                        <textarea id="packageDescription" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addPackageModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        حفظ الباقة
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- مودال تعديل الباقة -->
+    <div class="modal-overlay" id="editPackageModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3>تعديل الباقة</h3>
+                <button class="close-modal" onclick="closeModal('editPackageModal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="editPackageForm">
+                <input type="hidden" id="editPackageId">
+                <div class="modal-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editPackageName">اسم الباقة *</label>
+                            <input type="text" id="editPackageName" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="editPackageStatus">الحالة</label>
+                            <select id="editPackageStatus">
+                                <option value="active">نشط</option>
+                                <option value="inactive">غير نشط</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="editPackagePrice">السعر (جنيه) *</label>
+                            <input type="number" id="editPackagePrice" required min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="editPackageDuration">المدة (يوم) *</label>
+                            <input type="number" id="editPackageDuration" required min="1">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editPackageFeatures">المميزات *</label>
+                        <textarea id="editPackageFeatures" rows="4" required placeholder="أدخل المميزات مفصولة بفواصل"></textarea>
+                        <small style="color: var(--text-light);">مثال: وصول غير محدود, تدريب شخصي, ساونا</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="editPackageDescription">الوصف</label>
+                        <textarea id="editPackageDescription" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="form-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('editPackageModal')">
+                        إلغاء
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        حفظ التعديلات
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- إضافة إشعارات -->
+    <div id="alertContainer" style="position: fixed; top: 20px; right: 20px; z-index: 10000;"></div>
+
+<script type="module" src="js/app-bootstrap.js"></script>
+
+    
+    <script type="module">
+        // الانتظار حتى تحميل packagesModule
+        import { packagesModule } from './js/packages.js';
+        // جعل المتغير متاحاً عالمياً
+        window.packagesModule = packagesModule;
+        
+        // متغير عام لتخزين الباقات
+        let allPackages = [];
+        
+        // تهيئة الصفحة عند التحميل
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('📦 تهيئة صفحة الباقات...');
+            await initPackagesPage();
+        });
+        
+        // تهيئة صفحة الباقات
+        async function initPackagesPage() {
+            try {
+                // إعداد الأحداث
+                setupEventListeners();
+                
+                // تحميل الباقات
+                await loadPackages();
+                
+                console.log('✅ صفحة الباقات جاهزة');
+            } catch (error) {
+                console.error('❌ خطأ في تهيئة صفحة الباقات:', error);
+                showError('حدث خطأ في تهيئة الصفحة');
+            }
+        }
+        
+        // إعداد مستمعي الأحداث
+        function setupEventListeners() {
+            // نموذج إضافة باقة
+            const addPackageForm = document.getElementById('addPackageForm');
+            if (addPackageForm) {
+                addPackageForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    await handleAddPackage();
+                });
+            }
+            
+            // نموذج تعديل باقة
+            const editPackageForm = document.getElementById('editPackageForm');
+            if (editPackageForm) {
+                editPackageForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    await handleEditPackage();
+                });
+            }
+            
+            // إغلاق المودالات بالنقر خارجها
+            document.addEventListener('click', function(e) {
+                if (e.target.classList.contains('modal-overlay')) {
+                    closeModal(e.target.id);
+                }
+            });
+        }
+        
+        // تحميل الباقات
+        async function loadPackages() {
+            try {
+                showLoading(true);
+                
+                if (!window.packagesModule) {
+                    throw new Error('نظام الباقات غير متوفر');
+                }
+                
+                allPackages = await window.packagesModule.getAllPackages();
+                
+                if (Array.isArray(allPackages)) {
+                    displayPackages(allPackages);
+                } else {
+                    throw new Error('بيانات الباقات غير صالحة');
+                }
+            } catch (error) {
+                console.error('❌ خطأ في تحميل الباقات:', error);
+                showError('حدث خطأ في تحميل الباقات');
+            } finally {
+                showLoading(false);
+            }
+        }
+        
+        // عرض الباقات في الشبكة
+        function displayPackages(packages) {
+            const packagesGrid = document.querySelector('.packages-grid');
+            if (!packagesGrid) return;
+            
+            if (!packages || packages.length === 0) {
+                showEmptyPackages();
+                return;
+            }
+            
+            let packagesHTML = '';
+            packages.forEach(pkg => {
+                let features = pkg.features;
+                if (typeof features === 'string') {
+                    features = features.split(',').map(f => f.trim()).filter(f => f);
+                } else if (!Array.isArray(features)) {
+                    features = [];
+                }
+                
+                packagesHTML += `
+                    <div class="package-card">
+                        <div class="package-header">
+                            <div class="package-name">${pkg.name || 'بدون اسم'}</div>
+                            <div class="package-price">${pkg.price || 0} ج.م</div>
+                        </div>
+                        <div class="package-duration">مدة ${pkg.duration || 0} يوم</div>
+                        
+                        ${pkg.description ? `
+                        <div class="package-description">
+                            ${pkg.description}
+                        </div>
+                        ` : ''}
+                        
+                        ${features.length > 0 ? `
+                        <div class="package-features">
+                            ${features.slice(0, 5).map(feature => `
+                                <div class="package-feature">
+                                    <i class="fas fa-check"></i>
+                                    <span>${feature}</span>
+                                </div>
+                            `).join('')}
+                            ${features.length > 5 ? `<div class="more-features">+ ${features.length - 5} مميزات أخرى</div>` : ''}
+                        </div>
+                        ` : ''}
+                        
+                        <div class="package-footer">
+                            <div class="package-actions">
+                                <button class="action-btn edit" onclick="editPackage('${pkg.id}')" title="تعديل">
+                                    <i class="fas fa-edit"></i>
+                                    <span>تعديل</span>
+                                </button>
+                                <button class="action-btn delete" onclick="deletePackage('${pkg.id}', '${pkg.name || ''}')" title="حذف">
+                                    <i class="fas fa-trash"></i>
+                                    <span>حذف</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            packagesGrid.innerHTML = packagesHTML;
+        }
+        
+        // عرض حالة التحميل
+        function showLoading(show) {
+            const packagesGrid = document.querySelector('.packages-grid');
+            if (!packagesGrid) return;
+            
+            if (show) {
+                packagesGrid.innerHTML = `
+                    <div class="loading" style="grid-column: 1 / -1; text-align: center; padding: 40px;">
+                        <div class="loading-spinner"></div>
+                        <p>جاري تحميل الباقات...</p>
+                    </div>
+                `;
+            }
+        }
+        
+        // عرض شبكة فارغة
+        function showEmptyPackages() {
+            const packagesGrid = document.querySelector('.packages-grid');
+            if (packagesGrid) {
+                packagesGrid.innerHTML = `
+                    <div class="no-packages" style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #666;">
+                        <i class="fas fa-box-open" style="font-size: 48px; margin-bottom: 15px; opacity: 0.5;"></i>
+                        <h3>لا توجد باقات</h3>
+                        <p>لم يتم إضافة أي باقات بعد</p>
+                        <button class="btn btn-primary" onclick="openAddPackageModal()" style="margin-top: 20px;">
+                            <i class="fas fa-plus"></i> إضافة أول باقة
+                        </button>
+                    </div>
+                `;
+            }
+        }
+        
+        // عرض خطأ
+        function showError(message) {
+            const packagesGrid = document.querySelector('.packages-grid');
+            if (packagesGrid) {
+                packagesGrid.innerHTML = `
+                    <div class="error" style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #dc3545;">
+                        <i class="fas fa-exclamation-triangle" style="font-size: 48px; margin-bottom: 15px;"></i>
+                        <p>${message}</p>
+                        <button class="btn btn-primary" onclick="loadPackages()" style="margin-top: 15px;">
+                            <i class="fas fa-redo"></i> إعادة المحاولة
+                        </button>
+                    </div>
+                `;
+            }
+        }
+        
+        // فتح مودال
+       function openModal(modalId) {
+    const modal = document.getElementById(modalId);
+    if (modal) {
+        modal.classList.add("active");
+        document.body.style.overflow = 'hidden';
+    }
+}
+
+        
+        // إغلاق مودال
+        function closeModal(modalId) {
+            const modal = document.getElementById(modalId);
+            if (modal) {
+                modal.classList.remove("active")
+                document.body.style.overflow = 'auto';
+            }
+        }
+        
+        // فتح مودال إضافة باقة
+        function openAddPackageModal() {
+            openModal('addPackageModal');
+        }
+        
+        // معالجة إضافة باقة جديدة
+        async function handleAddPackage() {
+            const packageData = {
+                name: document.getElementById('packageName').value.trim(),
+                price: parseInt(document.getElementById('packagePrice').value),
+                duration: parseInt(document.getElementById('packageDuration').value),
+                features: document.getElementById('packageFeatures').value.trim(),
+                description: document.getElementById('packageDescription').value.trim(),
+                status: document.getElementById('packageStatus').value || 'active'
+            };
+            
+            // التحقق من صحة البيانات
+            if (!validatePackageData(packageData)) {
+                return;
+            }
+            
+            const submitButton = document.querySelector('#addPackageForm button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري الإضافة...';
+            submitButton.disabled = true;
+            
+            try {
+                const newPackage = await window.packagesModule.addPackage(packageData);
+                
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+                
+                if (newPackage) {
+                    closeModal('addPackageModal');
+                    document.getElementById('addPackageForm').reset();
+                    showAlert('تمت الإضافة', `تم إضافة الباقة "${packageData.name}" بنجاح`, 'success');
+                    await loadPackages();
+                }
+            } catch (error) {
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+                showAlert('خطأ', error.message || 'حدث خطأ أثناء إضافة الباقة', 'error');
+            }
+        }
+        
+        // تعديل باقة
+        async function editPackage(packageId) {
+            try {
+                const pkg = await window.packagesModule.getPackageById(packageId);
+                
+                if (!pkg) {
+                    showAlert('خطأ', 'الباقة غير موجودة', 'error');
+                    return;
+                }
+                
+                document.getElementById('editPackageId').value = pkg.id;
+                document.getElementById('editPackageName').value = pkg.name || '';
+                document.getElementById('editPackagePrice').value = pkg.price || 0;
+                document.getElementById('editPackageDuration').value = pkg.duration || 0;
+                document.getElementById('editPackageFeatures').value = pkg.features || '';
+                document.getElementById('editPackageDescription').value = pkg.description || '';
+                document.getElementById('editPackageStatus').value = pkg.status || 'active';
+                
+                openModal('editPackageModal');
+            } catch (error) {
+                showAlert('خطأ', 'حدث خطأ في تحميل بيانات الباقة', 'error');
+            }
+        }
+        
+        // معالجة تعديل الباقة
+        async function handleEditPackage() {
+            const packageId = document.getElementById('editPackageId').value;
+            const packageData = {
+                name: document.getElementById('editPackageName').value.trim(),
+                price: parseInt(document.getElementById('editPackagePrice').value),
+                duration: parseInt(document.getElementById('editPackageDuration').value),
+                features: document.getElementById('editPackageFeatures').value.trim(),
+                description: document.getElementById('editPackageDescription').value.trim(),
+                status: document.getElementById('editPackageStatus').value
+            };
+            
+            if (!validatePackageData(packageData)) {
+                return;
+            }
+            
+            const submitButton = document.querySelector('#editPackageForm button[type="submit"]');
+            const originalText = submitButton.innerHTML;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> جاري التحديث...';
+            submitButton.disabled = true;
+            
+            try {
+                const success = await window.packagesModule.updatePackage(packageId, packageData);
+                
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+                
+                if (success) {
+                    closeModal('editPackageModal');
+                    showAlert('تم التحديث', 'تم تحديث الباقة بنجاح', 'success');
+                    await loadPackages();
+                }
+            } catch (error) {
+                submitButton.innerHTML = originalText;
+                submitButton.disabled = false;
+                showAlert('خطأ', error.message || 'حدث خطأ أثناء تحديث الباقة', 'error');
+            }
+        }
+        
+        // حذف باقة
+        async function deletePackage(packageId, packageName) {
+            if (!confirm(`هل أنت متأكد من حذف الباقة "${packageName}"؟\n\nملاحظة: لا يمكن التراجع عن هذا الإجراء.`)) {
+                return;
+            }
+            
+            try {
+                // التحقق من استخدام الباقة
+                if (window.packagesModule && typeof window.packagesModule.isPackageUsed === 'function') {
+                    const isUsed = await window.packagesModule.isPackageUsed(packageId);
+                    if (isUsed) {
+                        showAlert('تحذير', 'لا يمكن حذف هذه الباقة لأنها مستخدمة من قبل أعضاء', 'warning');
+                        return;
+                    }
+                }
+                
+                const success = await window.packagesModule.deletePackage(packageId);
+                
+                if (success) {
+                    showAlert('تم الحذف', 'تم حذف الباقة بنجاح', 'success');
+                    await loadPackages();
+                }
+            } catch (error) {
+                showAlert('خطأ', error.message || 'حدث خطأ أثناء حذف الباقة', 'error');
+            }
+        }
+        
+        // التحقق من صحة بيانات الباقة
+        function validatePackageData(data) {
+            if (!data.name || data.name.trim() === '') {
+                showAlert('خطأ', 'يرجى إدخال اسم الباقة', 'error');
+                return false;
+            }
+            
+            if (!data.price || data.price <= 0) {
+                showAlert('خطأ', 'يرجى إدخال سعر صحيح أكبر من الصفر', 'error');
+                return false;
+            }
+            
+            if (!data.duration || data.duration <= 0) {
+                showAlert('خطأ', 'يرجى إدخال مدة صحيحة أكبر من الصفر', 'error');
+                return false;
+            }
+            
+            if (!data.features || data.features.trim() === '') {
+                showAlert('خطأ', 'يرجى إدخال مميزات الباقة', 'error');
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // عرض تنبيه
+        function showAlert(title, message, type = 'info') {
+            const alertContainer = document.getElementById('alertContainer');
+            if (!alertContainer) return;
+            
+            const alertId = 'alert-' + Date.now();
+            const icon = {
+                'success': 'fa-check-circle',
+                'error': 'fa-exclamation-circle',
+                'warning': 'fa-exclamation-triangle',
+                'info': 'fa-info-circle'
+            }[type];
+            
+            const color = {
+                'success': '#4CAF50',
+                'error': '#f44336',
+                'warning': '#FF9800',
+                'info': '#2196F3'
+            }[type];
+            
+            const alertHTML = `
+                <div id="${alertId}" style="background: white; border-left: 4px solid ${color}; padding: 15px; margin-bottom: 10px; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); min-width: 300px; max-width: 400px; animation: slideIn 0.3s ease-out;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas ${icon}" style="color: ${color}; font-size: 20px;"></i>
+                        <div style="flex: 1;">
+                            <strong style="color: #333;">${title}</strong>
+                            <p style="margin: 5px 0 0 0; color: #666; font-size: 14px;">${message}</p>
+                        </div>
+                        <button onclick="document.getElementById('${alertId}').remove()" style="background: none; border: none; color: #999; cursor: pointer; font-size: 16px;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            alertContainer.insertAdjacentHTML('afterbegin', alertHTML);
+            
+            // إغلاق التنبيه تلقائياً بعد 5 ثوان
+            setTimeout(() => {
+                const alertElement = document.getElementById(alertId);
+                if (alertElement) {
+                    alertElement.remove();
+                }
+            }, 5000);
+        }
+        
+        // جعل الدوال متاحة عالمياً
+        window.openAddPackageModal = openAddPackageModal;
+        window.editPackage = editPackage;
+        window.deletePackage = deletePackage;
+        window.loadPackages = loadPackages;
+        window.closeModal = closeModal;
+    </script>
+</body>
+</html>
