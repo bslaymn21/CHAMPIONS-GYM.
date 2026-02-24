@@ -138,10 +138,17 @@ const membersModule = (function() {
       const memberId = await _generateMemberId();
       
       // حساب تاريخ الانتهاء
-      const startDate = new Date(memberData.startDate);
-      const endDate = new Date(startDate);
-      endDate.setDate(endDate.getDate() + parseInt(memberData.packageDuration || 30));
+    const duration = Number(memberData.packageDuration);
 
+const safeDuration = !isNaN(duration) && duration > 0 ? duration : 30;
+
+const startDate = new Date(memberData.startDate);
+if (isNaN(startDate.getTime())) {
+  throw new Error("تاريخ البداية غير صالح");
+}
+
+const endDate = new Date(startDate);
+endDate.setDate(endDate.getDate() + safeDuration);
       // الحصول على المستخدم الحالي
       const currentUser = await _getCurrentUser();
       
