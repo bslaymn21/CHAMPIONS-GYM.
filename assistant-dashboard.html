@@ -1284,7 +1284,7 @@
             // تحقق من تسجيل الدخول
             const userData = localStorage.getItem('currentUser');
             if (!userData) {
-                window.location.href = '../index.html';
+                window.location.href = 'index.html';
                 return;
             }
             
@@ -1292,7 +1292,7 @@
             
             // تحقق من صلاحية المستخدم
             if (user.role !== 'assistant') {
-                window.location.href = user.role === 'admin' ? '../dashboard.html' : '../index.html';
+                window.location.href = user.role === 'admin' ? '../dashboard.html' : 'index.html';
                 return;
             }
             
@@ -1913,7 +1913,7 @@
             localStorage.removeItem('currentUser');
             showAlert('نجاح', 'تم تسجيل الخروج بنجاح', 'success');
             setTimeout(() => {
-                window.location.href = '../index.html';
+                window.location.href = 'index.html';
             }, 2000);
         } catch (error) {
             console.error('❌ خطأ في تسجيل الخروج:', error);

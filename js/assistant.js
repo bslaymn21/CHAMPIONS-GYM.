@@ -1,5 +1,7 @@
 // js/assistant.js - ملف لوحة المساعد الكامل - تم التحديث
 
+
+
 import { membersModule } from "./members.js";
 import { usersModule } from "./user.js";
 
@@ -63,7 +65,7 @@ async function initAssistantDashboard() {
     
     if (!currentUser) {
         console.log('❌ لا يوجد مستخدم، إعادة التوجيه...');
-        window.location.href = '../index.html';
+        window.location.href = 'index.html';
         return;
     }
     
@@ -75,7 +77,7 @@ async function initAssistantDashboard() {
         if (currentUser.role === 'admin') {
             window.location.href = '../dashboard.html';
         } else {
-            window.location.href = '../index.html';
+            window.location.href = 'index.html';
         }
         return;
     }
@@ -1378,7 +1380,7 @@ function logoutSafely() {
         showAlert('تم تسجيل الخروج', 'تم تسجيل الخروج بنجاح، سيتم توجيهك إلى صفحة الدخول...', 'success');
 
         setTimeout(() => {
-            window.location.href = '../index.html';
+            window.location.href = 'index.html';
         }, 500);
     } catch (e) {
         console.error('خطأ في تسجيل الخروج:', e);

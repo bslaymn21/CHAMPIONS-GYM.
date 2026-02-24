@@ -93,13 +93,13 @@ const loginManager = {
         
         switch(role) {
             case 'admin':
-                window.location.href = '../dashboard.html';
+                window.location.href = 'dashboard.html';
                 break;
             case 'assistant':
-                window.location.href = '../assistant-dashboard.html';
+                window.location.href = 'assistant-dashboard.html';
                 break;
             case 'viewer':
-                window.location.href = '../viewer/viewer-dashboard.html';
+                window.location.href = 'viewer/viewer-dashboard.html';
                 break;
             default:
                 window.location.href = 'index.html';

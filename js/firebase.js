@@ -3,13 +3,14 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
 const firebaseConfig = {
- apiKey: "AIzaSyAPBbPaWzsBAeYF5WECBwFGKRDPebLQelg",
-    authDomain: "gym-2026.firebaseapp.com",
-    projectId: "gym-2026",
-    storageBucket: "gym-2026.firebasestorage.app",
-    messagingSenderId: "630041280389",
-    appId: "1:630041280389:web:315f54fd2ff81076900eec",
-    measurementId: "G-MHBNSFN9B4"
+   apiKey: "AIzaSyD5QOtkf5sjzawRoLJfQoBnuRmTWuI8Yv4",
+  authDomain: "champions-5387.firebaseapp.com",
+  projectId: "champions-5387",
+  storageBucket: "champions-5387.firebasestorage.app",
+  messagingSenderId: "370512831837",
+  appId: "1:370512831837:web:f8c3339b63644ab125f4b4",
+  measurementId: "G-3Z065YEMWZ"
+
 };
 
 export const app = initializeApp(firebaseConfig);

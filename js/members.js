@@ -11,7 +11,10 @@ import {
   where,
   orderBy,
   Timestamp,
-  onSnapshot
+  onSnapshot,
+  arrayUnion,
+  writeBatch,
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
 // فحص إذا كان الموديول محملاً مسبقاً
@@ -596,27 +599,8 @@ await _addHistoryRecord(
   "تم إعادة تفعيل الاشتراك"
 );
 
-      async function logMemberHistory({
-  memberId,
-  type,
-  title,
-  details,
-  amount = 0,
-  doneBy = "system"
-}) {
-  try {
-    await addDoc(collection(db, "member_history"), {
-      memberId,
-      type,          // add | edit | renewal | pause | resume | expired
-      title,
-      details,
-      amount,
-      doneBy,
-      date: new Date().toISOString()
-    });
-  } catch (e) {
-    console.error("❌ خطأ في سجل العضو:", e);
-  }
+  {
+ 
 }
 
       // تحديث القائمة المحلية
@@ -650,7 +634,38 @@ await _addHistoryRecord(
   }
 
   // ======================= دالات الإحصائيات والتقارير =======================
-  
+  async function getMonthlyRevenueAccurate() {
+  try {
+    const now = new Date();
+    const month = now.getMonth();
+    const year = now.getFullYear();
+
+    const snapshot = await getDocs(collection(db, "member_history"));
+
+    let total = 0;
+
+    snapshot.forEach(doc => {
+      const data = doc.data();
+      if (!data.date) return;
+
+      const d = new Date(data.date);
+
+      if (
+        (data.type === "renewal" || data.type === "created") &&
+        d.getMonth() === month &&
+        d.getFullYear() === year
+      ) {
+        total += Number(data.amount) || 0;
+      }
+    });
+
+    return total;
+
+  } catch (error) {
+    console.error("❌ خطأ في حساب إيراد الشهر:", error);
+    return 0;
+  }
+}
   /**
    * حساب إحصائيات الأعضاء
    * @returns {Promise<Object>} الإحصائيات
@@ -850,21 +865,33 @@ await _addHistoryRecord(
    * @param {Object} notification - بيانات الإشعار
    */
   async function _addNotification(notification) {
-    try {
-      const notifications =  await _getNotifications();
-      notification.id = Date.now();
-      notification.timestamp = new Date().toISOString();
-      notifications.unshift(notification);
-      
-      if (notifications.length > 100) notifications.pop();
-      
-      localStorage.setItem('gymNotifications', JSON.stringify(notifications));
-      return notification;
-    } catch (error) {
-      console.error("❌ خطأ في إضافة الإشعار:", error);
-      return null;
-    }
+  try {
+    const currentUser = await _getCurrentUser();
+    const now = new Date();
+    const expireAt = new Date(now.getTime() + (5 * 24 * 60 * 60 * 1000));
+
+    const payload = {
+      id: Number(notification.id || Date.now()),
+      type: notification.type || 'general',
+      title: notification.title || 'إشعار',
+      message: notification.message || '',
+      memberId: notification.memberId || null,
+      readBy: Array.isArray(notification.readBy) ? notification.readBy : [],
+      read: !!notification.read,
+      createdBy: currentUser?.username || 'system',
+      createdByRole: currentUser?.role || 'system',
+      timestamp: notification.timestamp || now.toISOString(),
+      createdAt: serverTimestamp(),
+      expireAt: expireAt.toISOString()
+    };
+
+    const ref = await addDoc(collection(db, "notifications"), payload);
+    return { firebaseId: ref.id, ...payload };
+  } catch (error) {
+    console.error("❌ خطأ في إضافة الإشعار:", error);
+    return null;
   }
+}
 
   /**
    * حفظ سجل التجديد
@@ -946,14 +973,52 @@ await _addHistoryRecord(
    * جلب الإشعارات
    */
   async function _getNotifications() {
-    try {
-      const storedNotifications = localStorage.getItem('gymNotifications');
-      return storedNotifications ? JSON.parse(storedNotifications) : [];
-    } catch (error) {
-      console.error('❌ خطأ في جلب الإشعارات:', error);
-      return [];
+  try {
+    const snapshot = await getDocs(collection(db, "notifications"));
+    const now = new Date();
+    const result = [];
+    const expiredRefs = [];
+    let currentUser = null;
+    try { currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null'); } catch {}
+
+    snapshot.forEach(d => {
+      const data = d.data() || {};
+      const expireDate = data.expireAt ? new Date(data.expireAt) : null;
+      if (expireDate && !isNaN(expireDate) && expireDate < now) {
+        expiredRefs.push(d.id);
+        return;
+      }
+
+      const readBy = Array.isArray(data.readBy) ? data.readBy : [];
+      const isRead = currentUser?.id ? readBy.includes(currentUser.id) : !!data.read;
+
+      result.push({
+        firebaseId: d.id,
+        ...data,
+        id: data.id ?? Date.now(),
+        readBy,
+        read: isRead,
+        timestamp: data.timestamp || (data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : new Date().toISOString())
+      });
+    });
+
+    if (expiredRefs.length) {
+      try {
+        const batch = writeBatch(db);
+        expiredRefs.forEach(id => batch.delete(doc(db, "notifications", id)));
+        await batch.commit();
+      } catch (cleanupError) {
+        console.warn("⚠️ تعذر حذف الإشعارات المنتهية تلقائياً:", cleanupError);
+      }
     }
+
+    result.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+    return result;
+  } catch (error) {
+    console.error('❌ خطأ في جلب الإشعارات من Firebase:', error);
+    return [];
   }
+}
 
   /**
    * جلب سجلات التجديد
@@ -1217,14 +1282,16 @@ async function _addHistoryRecord(memberId, type, title, details, amount = 0) {
 }
 async function markAllNotificationsAsRead() {
   try {
+    const currentUser = await _getCurrentUser();
+    if (!currentUser?.id) return false;
     const notifications = await _getNotifications();
-
+    const batch = writeBatch(db);
     notifications.forEach(n => {
-      n.read = true;
+      if (n.firebaseId && !n.read) {
+        batch.update(doc(db, "notifications", n.firebaseId), { readBy: arrayUnion(currentUser.id), read: true });
+      }
     });
-
-    localStorage.setItem("notifications", JSON.stringify(notifications));
-
+    await batch.commit();
     return true;
   } catch (e) {
     console.error("❌ خطأ في تعليم الإشعارات كمقروءة:", e);
@@ -1232,13 +1299,44 @@ async function markAllNotificationsAsRead() {
   }
 }
 async function markNotificationAsRead(notificationId) {
-    const notifications = await getAllNotifications();
-    const index = notifications.findIndex(n => n.id === notificationId);
+  try {
+    const currentUser = await _getCurrentUser();
+    if (!currentUser?.id) return false;
+    const notifications = await _getNotifications();
+    const target = notifications.find(n => String(n.id) === String(notificationId) || String(n.firebaseId) === String(notificationId));
+    if (!target?.firebaseId) return false;
+    await updateDoc(doc(db, "notifications", target.firebaseId), { readBy: arrayUnion(currentUser.id), read: true });
+    return true;
+  } catch (e) {
+    console.error("❌ خطأ في تعليم إشعار كمقروء:", e);
+    return false;
+  }
+}
 
-    if (index !== -1) {
-        notifications[index].read = true;
-        await saveNotifications(notifications);
-    }
+async function deleteNotification(notificationId) {
+  try {
+    const notifications = await _getNotifications();
+    const target = notifications.find(n => String(n.id) === String(notificationId) || String(n.firebaseId) === String(notificationId));
+    if (!target?.firebaseId) return false;
+    await deleteDoc(doc(db, "notifications", target.firebaseId));
+    return true;
+  } catch (e) {
+    console.error("❌ خطأ في حذف الإشعار:", e);
+    return false;
+  }
+}
+
+async function clearAllNotifications() {
+  try {
+    const notifications = await _getNotifications();
+    const batch = writeBatch(db);
+    notifications.forEach(n => { if (n.firebaseId) batch.delete(doc(db, "notifications", n.firebaseId)); });
+    await batch.commit();
+    return true;
+  } catch (e) {
+    console.error("❌ خطأ في حذف جميع الإشعارات:", e);
+    return false;
+  }
 }
 
 return {
@@ -1278,6 +1376,8 @@ return {
     getNotifications: _getNotifications,
     markAllNotificationsAsRead,
     markNotificationAsRead,
+    deleteNotification,
+    clearAllNotifications,
     // خاصية للوصول للبيانات (للأغراض التصحيحية فقط)
     get _members() { return [..._members]; }
   };

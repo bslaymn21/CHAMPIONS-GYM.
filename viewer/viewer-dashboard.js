@@ -1,7 +1,7 @@
 // Fallback toast (لو script.js مش محمّل في صفحات الـ Viewer)
 function _toastFallback(msg, type="info"){
-  if (typeof window !== "undefined" && typeof _toastFallback === "function") {
-    _toastFallback(msg, type);
+  if (typeof window !== "undefined" && typeof window.showToast === "function") {
+    window.showToast(msg, type);
   } else {
     console.warn(`[${type}]`, msg);
   }
@@ -9,11 +9,11 @@ function _toastFallback(msg, type="info"){
 
 
 import { membersModule } from "../js/members.js";
-
+import { usersModule } from "../js/user.js";
 // نظام لوحة تحكم المتفرج
 const ViewerDashboard = {
     // تهيئة الصفحة
-    init: function() {
+    init:  async function() {
         console.log('تهيئة لوحة تحكم المتفرج...');
         
         // التحقق من صلاحية المستخدم
@@ -23,7 +23,7 @@ const ViewerDashboard = {
         this.initComponents();
         
         // تحميل البيانات
-        this.loadData();
+      await this.loadData();
         
         // إعداد المستمعين للأحداث
         this.setupEventListeners();
@@ -133,7 +133,7 @@ const ViewerDashboard = {
     },
     
     // تحديث الإشعارات
-    updateNotifications: function() {
+    updateNotifications: async function() {
         const notificationsList = document.getElementById('notificationsListViewer');
         if (!notificationsList) return;
         
@@ -146,7 +146,7 @@ const ViewerDashboard = {
             return;
         }
         
-        const notifications = membersModule.getNotifications();
+        const notifications = await membersModule.getNotifications();
         const viewerImportantNotifications = document.getElementById('viewerImportantNotifications');
         
         if (notifications.length === 0) {
@@ -262,10 +262,10 @@ const ViewerDashboard = {
     },
     
     // تحديث شارة الإشعارات
-    updateNotificationBadge: function() {
+    updateNotificationBadge: async function() {
         const badge = document.getElementById('notificationBadgeViewer');
         if (badge && typeof membersModule !== 'undefined') {
-            const unreadCount = membersModule.getUnreadNotificationsCount();
+            const unreadCount = await membersModule.getUnreadNotificationsCount();
             if (unreadCount > 0) {
                 badge.textContent = unreadCount > 99 ? '99+' : unreadCount;
                 badge.style.display = 'flex';
@@ -276,12 +276,12 @@ const ViewerDashboard = {
     },
     
     // تحديث عداد الإشعارات في القائمة الجانبية
-    updateSidebarNotificationCount: function() {
+    updateSidebarNotificationCount: async function() {
         const sidebarCount = document.getElementById('sidebarNotificationCount');
         const dropdownCount = document.getElementById('dropdownNotificationCount');
         
         if (typeof membersModule !== 'undefined') {
-            const unreadCount = membersModule.getUnreadNotificationsCount();
+            const unreadCount = await membersModule.getUnreadNotificationsCount();
             
             if (sidebarCount) {
                 sidebarCount.textContent = unreadCount;
@@ -314,8 +314,9 @@ const ViewerDashboard = {
     },
     
     // تحميل البيانات
-    loadData: function() {
+    loadData:  async function() {
         if (typeof membersModule !== 'undefined') {
+             await membersModule.getAllMembers();
             // تحديث الإحصائيات
             this.updateStats();
             
@@ -382,7 +383,7 @@ updateStats: function() {
     }
 },
     // تحديث النشاطات
-    updateActivities: function() {
+    updateActivities: async function() {
         const activityList = document.getElementById('viewerActivityList');
         if (!activityList) return;
         
@@ -395,7 +396,7 @@ updateStats: function() {
             return;
         }
         
-        const activities = membersModule.getActivities(5);
+        const activities =  await membersModule.getActivities(5);
         
         if (activities.length === 0) {
             activityList.innerHTML = `
@@ -579,11 +580,12 @@ updateStats: function() {
     },
     
     // عرض تفاصيل المشتركين الرجال
-    showMaleDetails: function() {
+    showMaleDetails: async function() {
         if (typeof membersModule === 'undefined') return;
         
         const stats = membersModule.calculateStats();
-        const maleMembers = membersModule.getMembersByGender('male');
+        const maleMembers = await membersModule.getMembersByGender("male");
+
         
         const content = `
             <div class="details-content">
@@ -652,11 +654,11 @@ updateStats: function() {
     },
     
     // عرض تفاصيل المشتركين النساء
-    showFemaleDetails: function() {
+    showFemaleDetails: async function() {
         if (typeof membersModule === 'undefined') return;
         
         const stats = membersModule.calculateStats();
-        const femaleMembers = membersModule.getMembersByGender('female');
+        const femaleMembers = await membersModule.getMembersByGender("female");
         
         const content = `
             <div class="details-content">
@@ -1217,3 +1219,57 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 });
+
+// ===== PRODUCTION SAFE OVERRIDES (AUTO FIX) =====
+
+ViewerDashboard.updateStats = async function() {
+    try {
+        const members = await membersModule.getAllMembers();
+        const list = Array.isArray(members) ? members : Object.values(members || {});
+
+        const total = list.length;
+        const male = list.filter(m => m.gender === 'male').length;
+        const female = list.filter(m => m.gender === 'female').length;
+        const active = list.filter(m => m.status === 'active').length;
+
+        const totalEl = document.getElementById('statTotal');
+        const maleEl = document.getElementById('statMale');
+        const femaleEl = document.getElementById('statFemale');
+        const activeEl = document.getElementById('activeUsers');
+
+        if (totalEl) totalEl.textContent = total;
+        if (maleEl) maleEl.textContent = male;
+        if (femaleEl) femaleEl.textContent = female;
+        if (activeEl) activeEl.textContent = active;
+
+    } catch (e) {
+        console.error("updateStats error:", e);
+    }
+};
+
+ViewerDashboard.updateActivities = async function() {
+    try {
+        const activityList = document.getElementById('viewerActivityList');
+        if (!activityList) return;
+
+        const activities = await membersModule.getActivities(5);
+        const list = Array.isArray(activities) ? activities : [];
+
+        if (!list.length) {
+            activityList.innerHTML = `<div class="no-activity"><p>لا توجد نشاطات حديثة</p></div>`;
+            return;
+        }
+
+        activityList.innerHTML = list.map(a => `
+            <div class="activity-item-viewer">
+                <div class="activity-details">
+                    <div class="activity-title">${a.title || ''}</div>
+                </div>
+            </div>
+        `).join('');
+
+    } catch (e) {
+        console.error("updateActivities error:", e);
+    }
+};
+

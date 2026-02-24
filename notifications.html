@@ -461,8 +461,12 @@
                             </div>
                             <p class="notification-message-full">${notification.message}</p>
                             <div class="notification-actions">
-                               
-                                
+                                <button class="action-btn mark-read" onclick="markAsRead('${notification.firebaseId || notification.id}')" ${notification.read ? 'disabled' : ''}>
+                                    <i class="fas fa-check"></i> مقروء
+                                </button>
+                                <button class="action-btn delete-notification" onclick="deleteNotification('${notification.firebaseId || notification.id}')">
+                                    <i class="fas fa-trash"></i> حذف
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -543,23 +547,12 @@
         }
         
         // تحديد كمقروء
-     function markAsRead(notificationId) {
-    let notifications = JSON.parse(localStorage.getItem('gymNotifications')) || [];
-
-    notifications = notifications.map(n => {
-        if (n.id === notificationId) {
-            n.read = true;
-        }
-        return n;
-    });
-
-    localStorage.setItem('gymNotifications', JSON.stringify(notifications));
-
-    loadNotifications();
-    GymManagement.updateNotificationBadge();
+     async function markAsRead(notificationId) {
+    await membersModule.markNotificationAsRead(notificationId);
+    await loadNotifications();
+    await GymManagement.updateNotificationBadge();
 }
 
-        
         // تحديد الكل كمقروء
         function markAllAsRead() {
             membersModule.markAllNotificationsAsRead();
@@ -568,27 +561,21 @@
         }
         
         // حذف إشعار
-    function deleteNotification(notificationId) {
-    let notifications = JSON.parse(localStorage.getItem('gymNotifications')) || [];
-
-    const filteredNotifications = notifications.filter(n => n.id !== notificationId);
-
-    localStorage.setItem('gymNotifications', JSON.stringify(filteredNotifications));
-
-    loadNotifications();
-    GymManagement.updateNotificationBadge();
+    async function deleteNotification(notificationId) {
+    await membersModule.deleteNotification(notificationId);
+    await loadNotifications();
+    await GymManagement.updateNotificationBadge();
 }
 
-        
         // حذف جميع الإشعارات
         function clearAllNotifications() {
             GymManagement.showConfirmDialog(
                 'حذف جميع الإشعارات',
                 'هل أنت متأكد من حذف جميع الإشعارات؟',
-                () => {
-                    localStorage.removeItem('gymNotifications');
-                    loadNotifications();
-                    GymManagement.updateNotificationBadge();
+                async () => {
+                    await membersModule.clearAllNotifications();
+                    await loadNotifications();
+                    await GymManagement.updateNotificationBadge();
                     GymManagement.showCustomAlert('تم الحذف', 'تم حذف جميع الإشعارات بنجاح', 'success');
                 }
             );
@@ -602,8 +589,8 @@
             }
         });
         
-        document.getElementById('nextPage').addEventListener('click', function() {
-            const notifications = membersModule.getNotifications();
+        document.getElementById('nextPage').addEventListener('click', async function() {
+            const notifications = await membersModule.getNotifications();
             const filteredNotifications = applyFilters(notifications);
             const totalPages = Math.ceil(filteredNotifications.length / itemsPerPage);
             
